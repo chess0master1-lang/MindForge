@@ -6,6 +6,7 @@ import { Library } from './pages/Library';
 import { Progress } from './pages/Progress';
 import { Research } from './pages/Research';
 import { Settings } from './pages/Settings';
+import { Gallery } from './pages/Gallery';
 import { Player } from './ui/Player';
 import { getSession, endSession, onSession, sessionId } from './ui/session-store';
 import { scheduleSync } from './core/sync';
@@ -30,7 +31,7 @@ export function App() {
   }, [p.settings.theme]);
   useEffect(() => { document.body.style.overflow = session ? 'hidden' : ''; }, [session]);
   const path = '/' + (route.split('?')[0].split('/')[1] || 'today');
-  const page = path === '/library' ? <Library /> : path === '/progress' ? <Progress /> : path === '/research' ? <Research /> : path === '/settings' ? <Settings /> : <Today />;
+  const page = path === '/library' ? <Library /> : path === '/progress' ? <Progress /> : path === '/research' ? <Research /> : path === '/settings' ? <Settings /> : path === '/gallery' ? <Gallery /> : <Today />;
   useEffect(() => { window.scrollTo(0, 0); }, [path]);
   return (
     <div class="shell">

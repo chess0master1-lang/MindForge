@@ -150,8 +150,10 @@ function Feedback({ item, res, scoring, onNext, onSimilar }: { item: Item; res: 
   const ok = res.correct; const open = scoring === 'open';
   const ww = item.kind === 'choice' && !ok && typeof res.a.response === 'number' ? item.explain.whyWrong?.[res.a.response as number] : undefined;
   const speedish = scoring === 'speed' || (item.kind === 'custom' && res.detail);
+  const ref = useRef<HTMLDivElement>(null);
+  useEffect(() => { setTimeout(() => ref.current?.scrollIntoView({ behavior: 'smooth', block: 'nearest' }), 80); }, []);
   return (
-    <div class={'fb ' + (open ? 'ok' : ok ? 'ok' : 'no')} role="status">
+    <div class={'fb ' + (open ? 'ok' : ok ? 'ok' : 'no')} role="status" ref={ref}>
       <div class="verdict">
         <span class="dot">{open || ok ? Icon.check() : Icon.x()}</span>
         {open ? 'Saved' : ok ? (res.score >= 0.95 ? 'Correct' : 'Correct') : res.a.response === 'timeout' ? 'Time’s up' : 'Not quite'}
