@@ -387,6 +387,11 @@ export function genNecSuff(rng: RNG, level: number): ChoiceItem {
       ['having a valid ticket', 'boarding the train', 'a passenger'], ['being over 18', 'voting in the election', 'a citizen'], ['passing the exam', 'receiving the certificate', 'a student'],
       ['having oxygen', 'a fire burning', 'the room'], ['practising daily', 'mastering the piece', 'the pianist'], ['a key card', 'entering the lab', 'an employee'],
       ['rain falling', 'the match being cancelled', 'the tournament'], ['completing the training', 'operating the crane', 'a worker'], ['submitting by Friday', 'being reviewed this month', 'an application'],
+      ['a quorum being present', 'the vote being binding', 'a meeting'], ['scoring above 90', 'earning a distinction', 'a student'], ['holding a licence', 'driving the bus', 'a driver'],
+      ['the fuse being intact', 'the lamp lighting up', 'a circuit'],
+      ['a signed consent form', 'joining the study', 'a volunteer'], ['the password being correct', 'the account opening', 'a login'], ['a two-thirds majority', 'the amendment passing', 'a parliament'],
+      ['the seed receiving water', 'the seed germinating', 'a garden'], ['being registered', 'competing in the final', 'an athlete'], ['the bridge being inspected', 'the bridge reopening', 'a city'],
+      ['a full tank of fuel', 'completing the flight', 'a pilot'], ['a valid passport', 'crossing the border', 'a traveller'], ['an invitation', 'attending the gala', 'a guest'],
     ];
     const [X, Y] = r.pick(pairs);
     const type = r.pick(['nec', 'suff', ...(level > 20 ? ['both'] : [])]);

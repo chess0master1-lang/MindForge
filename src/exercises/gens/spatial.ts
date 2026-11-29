@@ -2,7 +2,7 @@ import type { RNG } from '../../core/rng';
 import type { ChoiceItem } from '../../core/types';
 import { assert, choiceSet, retry, range } from '../../core/util';
 import { svgWrap, cellGrid, shape } from '../svg';
-import { type Cell, type V3, normCells, cellKey, rotN, mirror, canonRot, isChiral, randomPolyomino, polySvg, ROTATIONS, apply, canon3, mirror3, randomPolycube, isoCubes, cross, dot, norm3, proj } from './geom';
+import { type Cell, type V3, normCells, cellKey, rotN, mirror, canonRot, canonFree, isChiral, randomPolyomino, polySvg, ROTATIONS, apply, canon3, mirror3, randomPolycube, isoCubes, cross, dot, norm3, proj } from './geom';
 
 /* ───────────── 2D mental rotation ───────────── */
 export function genRotation2D(rng: RNG, level: number): ChoiceItem {
@@ -150,12 +150,23 @@ export function genPaperFold(rng: RNG, level: number): ChoiceItem {
 }
 
 /* ───────────── Cube nets ───────────── */
-const NETS: Cell[][] = [
-  [[0, 1], [1, 0], [1, 1], [1, 2], [1, 3], [2, 1]], [[0, 0], [1, 0], [1, 1], [1, 2], [1, 3], [2, 0]], [[0, 0], [1, 0], [1, 1], [1, 2], [1, 3], [2, 1]],
-  [[0, 0], [1, 0], [1, 1], [1, 2], [1, 3], [2, 2]], [[0, 0], [1, 0], [1, 1], [1, 2], [1, 3], [2, 3]], [[0, 1], [1, 0], [1, 1], [1, 2], [1, 3], [2, 2]],
-  [[0, 0], [0, 1], [1, 1], [1, 2], [1, 3], [2, 3]], [[0, 0], [0, 1], [1, 1], [1, 2], [2, 2], [2, 3]], [[0, 0], [0, 1], [0, 2], [1, 2], [1, 3], [1, 4]],
-  [[0, 0], [0, 1], [1, 1], [1, 2], [1, 3], [2, 2]], [[0, 1], [1, 0], [1, 1], [1, 2], [2, 2], [2, 3]],
-];
+/** The 11 cube nets, derived (not hand-listed): enumerate all hexominoes and keep those that fold onto six distinct faces. */
+let NETS_CACHE: Cell[][] | null = null;
+export function cubeNets(): Cell[][] {
+  if (NETS_CACHE) return NETS_CACHE;
+  let level = new Map<string, Cell[]>([['0,0', [[0, 0]]]]);
+  for (let size = 1; size < 6; size++) {
+    const next = new Map<string, Cell[]>();
+    for (const cells of level.values()) for (const [r, c] of cells) for (const [dr, dc] of [[0, 1], [1, 0], [0, -1], [-1, 0]]) {
+      if (cells.some((x) => x[0] === r + dr && x[1] === c + dc)) continue;
+      const n = normCells([...cells, [r + dr, c + dc]]); next.set(cellKey(n), n);
+    }
+    level = next;
+  }
+  const out = new Map<string, Cell[]>();
+  for (const cells of level.values()) if (foldNet(cells)) { const k = canonFree(cells); if (!out.has(k)) out.set(k, cells); }
+  return (NETS_CACHE = [...out.values()]);
+}
 /** Fold a net by rolling a cube; returns the cube-local outward normal for each net cell, or null if faces collide. */
 export function foldNet(cells: Cell[]): V3[] | null {
   const idx = new Map(cells.map((c, i) => [c.join(','), i]));
@@ -218,7 +229,7 @@ function cubeView(top: number, left: number, right: number) {
 }
 export function genCubeFold(rng: RNG, level: number): ChoiceItem {
   return retry(rng, (r) => {
-    let net = r.pick(NETS) as Cell[];
+    let net = r.pick(cubeNets());
     net = normCells(rotN(r.bool() ? mirror(net) : net, r.int(0, 3)));
     const normals = foldNet(net); assert(normals, 'bad net');
     const syms = r.shuffle(range(6));
@@ -244,7 +255,7 @@ export function genCubeFold(rng: RNG, level: number): ChoiceItem {
 }
 export function genNetIdentify(rng: RNG, level: number): ChoiceItem {
   return retry(rng, (r) => {
-    const good = normCells(rotN(r.bool() ? mirror(r.pick(NETS)) : r.pick(NETS), r.int(0, 3)));
+    const good = normCells(rotN(r.bool() ? mirror(r.pick(cubeNets())) : r.pick(cubeNets()), r.int(0, 3)));
     const bads: Cell[][] = [];
     for (let i = 0; i < 200 && bads.length < 6; i++) {
       const p = randomPolyomino(r, 6);
@@ -260,7 +271,7 @@ export function genNetIdentify(rng: RNG, level: number): ChoiceItem {
       return { kind: 'choice', layout: 'row', key: 'ni:' + cellKey(good) + bads.map(cellKey).join(), family: 'netid-valid', level, prompt: 'Which of these shapes can be folded into a cube?', choices: choices.map((c) => netSvg(c, null, 'opt')), answer, estSeconds: 25,
         explain: { steps: ['A cube net has exactly 6 squares, no 2×2 block, and no row of 5 or more.', 'Fold mentally around a central square: each square must land on a different face.', 'Invalid shapes have two squares landing on the same face.'], principle: 'Every valid net is one of exactly 11 hexominoes; recognising their structure (a central strip of 4 or 3 with flaps) speeds identification.' } };
     }
-    const goods = r.shuffle(NETS).slice(0, 3).map((n) => normCells(rotN(n, r.int(0, 3))));
+    const goods = r.shuffle(cubeNets()).slice(0, 3).map((n) => normCells(rotN(n, r.int(0, 3))));
     const bad = bads[0];
     const { choices, answer } = choiceSet(r, bad, goods, 4, cellKey);
     return { kind: 'choice', layout: 'row', key: 'nb:' + cellKey(bad), family: 'netid-invalid', level, prompt: 'Which shape can NOT be folded into a cube?', choices: choices.map((c) => netSvg(c, null, 'opt')), answer, estSeconds: 25,

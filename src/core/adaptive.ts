@@ -68,6 +68,9 @@ export function update(st: AdaptState, score: number, d: number, now = Date.now(
   s.n += 1;
   if (score >= 0.5) s.correct += 1;
   s.sigma = Math.max(0.12, s.sigma * 0.93);
+  // a run of consistent successes (or failures) means the estimate is lagging: re-inflate uncertainty so it catches up quickly
+  const last = [...s.recent.slice(-5), score];
+  if (last.length >= 5 && (last.every((x) => x >= 0.7) || last.every((x) => x < 0.3))) s.sigma = Math.min(1, s.sigma + 0.18);
   if (score >= 0.6) s.best = s.best === 0 ? d : Math.max(s.best, Math.min(d, s.best + 4));
   s.recent.push(Math.round(score * 100) / 100);
   if (s.recent.length > 20) s.recent.shift();
