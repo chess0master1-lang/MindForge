@@ -53,8 +53,17 @@ describe('sequence and matrix ambiguity checks', () => {
   it('number series continuation is the unique prediction of all fitting models', () => {
     for (let i = 0; i < N; i++) {
       const it2 = EX.numseries.generate(new RNG('ns' + i), 1 + i) as any;
-      const terms = text(it2.stimulus).replace(/−/g, '-').split(/\s+/).filter((x) => /^-?\d+$/.test(x)).map(Number);
-      expect(unambiguous(terms, it2.answer)).toBe(true);
+      const toks = text(it2.stimulus).replace(/−/g, '-').split(/\s+/).filter((x) => /^-?\d+$|^\?$/.test(x));
+      if (it2.family.startsWith('series-gap')) {
+        // missing middle term: exactly one value must make the whole sequence fit some rule
+        const k = toks.indexOf('?'); const base = toks.map((x) => (x === '?' ? 0 : +x));
+        const ok: number[] = [];
+        for (let v = -60000; v <= 60000 && ok.length < 2; v++) { if (Math.abs(v) > 3000 && Math.abs(v - it2.answer) > 3000) continue; const t = base.slice(); t[k] = v; if (fits(t.slice(0, -1)).some((f) => f.value === t[t.length - 1])) ok.push(v); }
+        expect(ok).toEqual([it2.answer]);
+      } else {
+        const terms = toks.filter((x) => x !== '?').map(Number);
+        expect(unambiguous(terms, it2.answer)).toBe(true);
+      }
     }
   });
   it('seqfit detects classic ambiguous sequences', () => {

@@ -52,7 +52,7 @@ export function Player({ driver, onExit }: { driver: Driver; onExit: () => void 
     t0.current = performance.now(); pausedTotal.current = 0;
     document.querySelector('.pbody')?.scrollTo({ top: 0 });
   };
-  const beginItem = () => { setPhase('item'); t0.current = performance.now(); pausedTotal.current = 0; };
+  const beginItem = () => { if (pendingStart.current) { pendingStart.current = false; advance(); return; } setPhase('item'); t0.current = performance.now(); pausedTotal.current = 0; };
   const swipe = useRef<{ x: number; y: number } | null>(null);
   const advance = () => {
     const n = driver.next();
@@ -64,7 +64,15 @@ export function Player({ driver, onExit }: { driver: Driver; onExit: () => void 
     if (driver.kind === 'assessment') (driver as AssessmentDriver).finish();
     setSummary(driver.summary()); setPhase('summary'); tone('done');
   };
-  useEffect(() => { advance(); }, []);
+  useEffect(() => {
+    if (driver.kind === 'assessment') {
+      const base = driver.title.startsWith('Baseline');
+      setIntro({ kind: 'block', cat: 'fluid', title: driver.title, sub: base ? 'About 20–25 minutes · 10 domains' : 'About 20–25 minutes · alternate forms', body: base ? 'A short adaptive check across reasoning, memory, spatial, speed, maths, verbal, attention and critical thinking. It sets your starting difficulty in every exercise. It is an internal estimate on MindForge’s own scale, not an IQ test, and gives no IQ score or percentile. Do your best without notes; you can pause at any time.' : 'A re-measurement using formats you have practised least, so practice effects inflate the result less. Compare it with your baseline on the Progress page.' });
+      setPhase('intro'); pendingStart.current = true; return;
+    }
+    advance();
+  }, []);
+  const pendingStart = useRef(false);
 
   // keep the screen awake during training (Safari 16.4+, Chromium)
   useEffect(() => {

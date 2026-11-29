@@ -39,7 +39,10 @@ function makeSeries(rng: RNG, level: number, len: number): SeqSpec {
   return { terms: t, rule, family: fam, complexity: cx };
 }
 
+/** True if some model fits the first n−1 terms and predicts the last one. */
+const seqConsistent = (seq: number[]) => fits(seq.slice(0, -1)).some((f) => f.value === seq[seq.length - 1]);
 export function genNumberSeries(rng: RNG, level: number): NumericItem {
+  if (level >= 35 && rng.child('gap').bool(0.3)) return retry(rng, (r) => missingTermSeries(r, level));
   return retry(rng, (r) => {
     const shown = level < 20 ? 5 : r.int(5, 6);
     const spec = makeSeries(r, level, shown + 1);
@@ -58,6 +61,27 @@ export function genNumberSeries(rng: RNG, level: number): NumericItem {
       },
     };
   });
+}
+
+function missingTermSeries(r: RNG, level: number): NumericItem {
+  const n = 7;
+  const spec = makeSeries(r, level, n);
+  assert(spec.terms.every((x) => Math.abs(x) < 50000) && new Set(spec.terms).size > 3, 'range');
+  const k = r.int(2, n - 3);
+  const ans = spec.terms[k];
+  // every candidate value that makes the whole sequence consistent with some rule; require exactly one
+  const lo = Math.min(...spec.terms), hi = Math.max(...spec.terms); const pad = Math.max(20, hi - lo);
+  const ok: number[] = [];
+  for (let v = lo - pad; v <= hi + pad && ok.length < 2; v++) { const t = spec.terms.slice(); t[k] = v; if (seqConsistent(t)) ok.push(v); }
+  assert(ok.length === 1 && ok[0] === ans, 'missing term not unique');
+  const shown = spec.terms.map((x, i) => (i === k ? null : x));
+  return {
+    kind: 'numeric', key: 'nsg:' + spec.terms.join(',') + k, family: 'series-gap-' + spec.family, level,
+    prompt: 'Which number is missing?',
+    stimulus: `<div class="seq">${shown.map((x) => (x === null ? '<span class="blank">?</span>' : `<span>${x < 0 ? '−' + -x : x}</span>`)).join('')}</div>`,
+    answer: ans, estSeconds: 25 + spec.complexity * 12,
+    explain: { steps: ['Use the terms on both sides of the gap: a rule has to explain every visible term.', spec.rule, `The missing term is ${ans}; no other value lets a single rule fit the whole sequence.`], principle: 'Interpolation is harder than extrapolation because the rule must be inferred from a broken pattern; check candidate rules against every term.' },
+  };
 }
 
 /* ───────────────────────────── Letter series ───────────────────────────── */
