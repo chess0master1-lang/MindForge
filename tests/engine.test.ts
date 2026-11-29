@@ -153,3 +153,16 @@ describe('per-card spaced repetition for bank exercises', () => {
     expect(m.f).toBe(item.family); expect(m.f.startsWith('card:')).toBe(true);
   });
 });
+
+describe('performance with a long history', () => {
+  it('recording a result stays fast with 20,000 logged attempts', () => {
+    const p = emptyProfile();
+    for (let i = 0; i < 20000; i++) p.attempts.push({ id: 'x' + i, t: i, e: 'matrix', f: 'f', l: 10, s: 1, c: 1, rt: 1000, m: 'adaptive', d: 'd' });
+    replaceProfile(p);
+    const t0 = performance.now();
+    for (let i = 0; i < 100; i++) recordResult({ exId: 'matrix', cat: 'fluid', scoring: 'accuracy', key: 'k' + i, family: 'f', level: 10, res: { score: 1, correct: true, rtMs: 2000 }, mode: 'adaptive', seed: 's' });
+    const per = (performance.now() - t0) / 100;
+    expect(per, `${per.toFixed(2)} ms per result`).toBeLessThan(10);
+    expect(getProfile().attempts.length).toBe(20000);
+  });
+});

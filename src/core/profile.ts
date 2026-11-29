@@ -71,7 +71,13 @@ export async function loadProfile() {
 }
 /** Mutate and persist (debounced write; `now` forces immediate write — used after every item). */
 export function mutate(fn: (p: Profile) => void, now = false) {
-  const next: Profile = structuredClone(state);
+  // structural sharing: copy containers (cheap) instead of deep-cloning the attempt log on every save
+  const next: Profile = {
+    ...state, settings: { ...state.settings }, ex: { ...state.ex }, fav: { ...state.fav }, recent: { ...state.recent },
+    mistakes: { ...state.mistakes }, days: Object.fromEntries(Object.entries(state.days).map(([k, d]) => [k, { ...d, cats: { ...d.cats } }])),
+    attempts: state.attempts.slice(), assessments: state.assessments.slice(), routines: { ...state.routines }, rtBase: { ...state.rtBase },
+    seen: state.seen.slice(), sync: state.sync ? { ...state.sync } : undefined,
+  };
   fn(next);
   state = next; dirty = true; emit();
   if (saveTimer) clearTimeout(saveTimer);
