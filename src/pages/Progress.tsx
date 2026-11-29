@@ -53,7 +53,7 @@ function LineChart({ series, labels, fmt, height = 150, two, min, max }: { serie
 export function Progress() {
   const p = useProfile();
   const c = cpi(p); const t = totals(p); const st = strengths(p); const imp = improvement(p); const nov = novelPerformance(p); const ms = mistakeStats(p);
-  const lv = categoryLevels(p); const base = p.assessments.find((a) => a.kind === 'baseline');
+  const lv = categoryLevels(p); const nDom = SCORED.filter((k) => lv[k] !== undefined).length; const base = p.assessments.find((a) => a.kind === 'baseline');
   const baseLv: Partial<Record<CategoryId, number>> = {}; if (base) for (const [k, v] of Object.entries(base.cats)) baseLv[k as CategoryId] = v!.level;
   const [cat, setCat] = useState<CategoryId | 'all'>('all');
   const tr = weeklyTrend(p, 12, cat === 'all' ? undefined : cat);
@@ -72,7 +72,14 @@ export function Progress() {
       <div class="grid g2">
         <div class="card">
           <div class="hd"><h3>Cognitive Performance Index</h3><button class="iconbtn" style={{ width: '32px', height: '32px' }} aria-label="How the index is calculated" onClick={() => setInfo(true)}>{Icon.info({ size: 16 })}</button></div>
-          {c ? <div class="cpi"><span class="val">{c.value}</span><div class="muted" style={{ fontSize: '14px' }}>Internal index across {c.covered} of 12 domains.<br /><span class="faint">Not an IQ score. Tap ⓘ for the method.</span></div></div> : <p class="empty">Practise at least three domains (or take the baseline) to compute your index.</p>}
+          {c ? <div class="cpi"><span class="val">{c.value}</span><div class="muted" style={{ fontSize: '14px' }}>Internal index across {c.covered} of 12 domains.<br /><span class="faint">Not an IQ score. Tap ⓘ for the method.</span></div></div> : (
+            <div class="emptyx">
+              <div class="segs" aria-hidden="true">{[0, 1, 2].map((i) => <i class={i < nDom ? 'on' : ''} />)}</div>
+              <b>{Math.min(3, nDom)} of 3 domains practised</b>
+              <span>Your index appears once you have trained three domains — or take the optional baseline to set every domain at once.</span>
+              {!p.assessments.length && <button class="btn sm" onClick={() => startSession(new AssessmentDriver('baseline'))}>{Icon.target({ size: 16 })}Take the baseline</button>}
+            </div>
+          )}
           <div class="kpis" style={{ marginTop: '16px' }}>
             <div class="kpi"><b>{fmtMin(t.minutes * 60000)}</b><span>total training</span></div>
             <div class="kpi"><b>{t.items.toLocaleString()}</b><span>items solved</span></div>
@@ -82,7 +89,7 @@ export function Progress() {
         </div>
         <div class="card">
           <div class="hd"><h3>Domain profile</h3>{base && <span class="faint" style={{ fontSize: '12px' }}>dashed = baseline</span>}</div>
-          {Object.keys(lv).length >= 3 || base ? <Radar values={Object.keys(lv).length ? { ...baseLv, ...lv } : baseLv} base={base ? baseLv : undefined} /> : <p class="empty">Your profile appears after you practise several domains.</p>}
+          {Object.keys(lv).length >= 3 || base ? <Radar values={Object.keys(lv).length ? { ...baseLv, ...lv } : baseLv} base={base ? baseLv : undefined} /> : <div class="ghost"><Radar values={{}} /><p>Your profile fills in as you train — {nDom} of {SCORED.length} domains so far.</p></div>}
         </div>
       </div>
 

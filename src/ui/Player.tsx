@@ -10,7 +10,8 @@ import { addTime, getProfile } from '../core/profile';
 import { ItemView, SELF_PROMPT } from './ItemView';
 import type { Answer } from './views/standard';
 import { Icon, CatIcon } from './icons';
-import { catStyle, fmtMin, levelText, tierName, EvBadge } from './common';
+import { catStyle, fmtMin, levelText, tierName, EvBadge, Ring } from './common';
+import { Crystal } from './crystal';
 import { haptic, tone } from './fx';
 import { Rotatable3D } from './Rotatable3D';
 
@@ -236,12 +237,14 @@ export function SummaryView({ s, onDone }: { s: Summary; onDone: () => void }) {
   const acc = s.items ? Math.round((s.correct / s.items) * 100) : 0;
   return (
     <div class="stage" style={{ maxWidth: '620px' }}>
-      <div class="summary-hero">
-        <span class="pill">{s.title}</span>
+      <section class="sumhero" aria-label="Session summary">
+        <Crystal class="crystal" size={240} sparkle={false} />
+        <span class="eyebrow">{s.title}</span>
+        <div class="sumring" aria-hidden="true"><Ring value={acc / 100} size={128} stroke={8} label="" /><Crystal class="gem" size={58} halo={false} /></div>
         <h2>{s.items ? (acc >= 85 ? 'Excellent session' : acc >= 65 ? 'Solid work' : 'Challenging session') : 'Session ended'}</h2>
-        <p class="muted" style={{ marginTop: '6px' }}>{s.items ? 'Difficulty adapts so you succeed roughly four times in five — a lower score usually means you are being stretched.' : 'Nothing was recorded this time.'}</p>
-      </div>
-      <div class="stat3"><div><b>{s.items}</b><span>items</span></div><div><b>{acc}%</b><span>accuracy</span></div><div><b>{fmtMin(s.ms)}</b><span>active time</span></div></div>
+        <p>{s.items ? 'Difficulty adapts so you succeed roughly four times in five — a lower score usually means you are being stretched.' : 'Nothing was recorded this time.'}</p>
+        <div class="sumstats"><div><b class="num">{acc}%</b><span>accuracy</span></div><div><b class="num">{s.items}</b><span>items</span></div><div><b class="num">{fmtMin(s.ms)}</b><span>active time</span></div></div>
+      </section>
       {s.assessment && (
         <div class="card stack">
           <h3>Starting estimates</h3>

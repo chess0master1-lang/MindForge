@@ -1,6 +1,8 @@
 import { useState } from 'preact/hooks';
 import { catStyle, EvBadge } from '../ui/common';
-import { CatIcon } from '../ui/icons';
+import { CatIcon, Icon } from '../ui/icons';
+import { Crystal } from '../ui/crystal';
+import { pSuccess, offsetFor, S as SCALE } from '../core/adaptive';
 import { SOURCES, SRC } from '../research/sources';
 import { CATEGORIES, CAT } from '../exercises/categories';
 import { EXERCISES } from '../exercises/registry';
@@ -24,6 +26,51 @@ const DOMAIN_NOTES: Partial<Record<CategoryId, [string, string[]]>> = {
   creativity: ['Creativity training improves divergent-thinking measures. Tasks are self-assessed and kept out of objective scores.', ['scott2004']],
 };
 
+/** [name, how often it happens, filled dots out of 3, description without final period] */
+const LADDER: [string, string, number, string][] = [
+  ['Trained task', 'Almost always', 3, 'Getting better at exactly what you practise (e.g. 3-back)'],
+  ['Near transfer', 'Common', 2, 'Improvement on similar, untrained tasks (e.g. a different n-back variant, other spatial-rotation tests)'],
+  ['Far transfer', 'Rare and contested', 1, 'Improvement in different abilities or real life (e.g. n-back → school grades or IQ); claims should be treated sceptically'],
+];
+
+const QUALITY: [string, string, string][] = [
+  ['check', 'Exactly one solution', 'Logic grids, Sudoku, Kakuro, cage puzzles and knights-and-knaves are solved by exhaustive or constraint-propagating solvers.'],
+  ['x', 'No second defensible answer', 'Series are tested against a library of alternative rules; any with two defensible continuations is rejected.'],
+  ['search', 'Unambiguous matrices', 'Matrix puzzles are checked attribute by attribute so only one option satisfies every rule.'],
+  ['library', 'Logic-solvable nonograms', 'A nonogram is accepted only if line logic alone solves it — no guessing.'],
+  ['refresh', 'Fresh every time', 'Items come from a seed with unlimited variety; recently seen instances are avoided.'],
+  ['pen', 'Original question banks', 'Verbal, critical-thinking and science items are written for MindForge.'],
+];
+
+/** The adaptive model itself: P(success) against item level relative to your working level. */
+function DifficultyCurve() {
+  const W = 320, H = 150, L = 34, R = 10, T = 12, B = 30, X0 = -16, X1 = 16;
+  const off = offsetFor(0.78);
+  const P = (x: number) => pSuccess(off, x); // working level is theta - offset, so x = item level - working level
+  const sx = (x: number) => L + ((x - X0) / (X1 - X0)) * (W - L - R);
+  const sy = (p: number) => T + (1 - p) * (H - T - B);
+  const pts = Array.from({ length: 65 }, (_, i) => { const x = X0 + (i / 64) * (X1 - X0); return `${sx(x).toFixed(1)},${sy(P(x)).toFixed(1)}`; });
+  const lo = off - SCALE * Math.log(0.85 / 0.15), hi = off - SCALE * Math.log(0.75 / 0.25); // x where P = 85% and 75%
+  return (
+    <figure class="curve">
+      <svg viewBox={`0 0 ${W} ${H}`} role="img" aria-label="Chance of success falls as items get harder than your level; items are served where you succeed about 75 to 85 percent of the time.">
+        <defs><linearGradient id="curveGrad" x1="0" x2="1"><stop offset="0" style={{ stopColor: 'var(--accent-3)' }} /><stop offset="1" style={{ stopColor: 'var(--accent)' }} /></linearGradient></defs>
+        <rect x={sx(lo)} y={T} width={sx(hi) - sx(lo)} height={H - T - B} rx="4" class="band" />
+        {[0, 0.5, 1].map((p) => <g><line x1={L} x2={W - R} y1={sy(p)} y2={sy(p)} class="grid" /><text x={L - 6} y={sy(p) + 3.5} text-anchor="end" class="tick">{p * 100}%</text></g>)}
+        {[-15, -10, -5, 0, 5, 10, 15].map((x) => <text x={sx(x)} y={H - B + 14} text-anchor="middle" class="tick">{x > 0 ? '+' + x : x === 0 ? '0' : '−' + -x}</text>)}
+        <line x1={sx(0)} x2={sx(0)} y1={sy(P(0))} y2={H - B} class="lead" />
+        <polyline points={pts.join(' ')} class="line" />
+        <circle cx={sx(0)} cy={sy(P(0))} r="4.5" class="dot" />
+        <text x={sx(0) - 8} y={sy(0.56)} text-anchor="end" class="lbl">≈78% success</text>
+        <text x={sx(0) - 8} y={sy(0.56) + 12} text-anchor="end" class="lbl2">at your level</text>
+        <text x={sx(-15)} y={sy(0.1)} class="zone">too easy</text>
+        <text x={sx(15)} y={sy(0.92)} text-anchor="end" class="zone">too hard</text>
+      </svg>
+      <figcaption>Chance of success vs. item level relative to your level (logistic model, scale {SCALE} levels). Shaded: 75–85% success.</figcaption>
+    </figure>
+  );
+}
+
 export function Research() {
   const [topic, setTopic] = useState('all');
   const topics = [...new Set(SOURCES.map((s) => s.topic))];
@@ -32,18 +79,31 @@ export function Research() {
   return (
     <div class="page">
       <header class="topbar"><div><div class="sub">Evidence & methodology</div><h1 class="display">Research</h1></div></header>
+      <section class="rlead" aria-label="What MindForge can and cannot do">
+        <Crystal class="crystal" size={220} sparkle={false} />
+        <div class="eyebrow">The honest summary</div>
+        <p class="pull">Practice makes you better at what you practise. It rarely makes you smarter in general.</p>
+        <div class="facts">
+          <div><b class="num">{SOURCES.length}</b><span>sources, each with a DOI</span></div>
+          <div><b class="num">{EXERCISES.length}</b><span>exercises rated for evidence</span></div>
+          <div><b class="num">0</b><span>IQ scores or percentiles</span></div>
+        </div>
+      </section>
       <div class="card prose">
         <h3 style={{ marginTop: 0 }}>What MindForge can and cannot do</h3>
-        <p>The honest summary of decades of research: practising a cognitive task reliably makes you better at <b>that task</b> and at closely similar ones. Evidence that “brain training” raises <b>general intelligence</b> is weak once studies use proper control groups (<Cite id="simons2016" />; <Cite id="sala2019" />). The best-established environmental route to broad gains is education — sustained learning of knowledge and skills (<Cite id="ritchie2018" />).</p>
+        <p>What decades of research show: practising a cognitive task reliably makes you better at <b>that task</b> and at closely similar ones. Evidence that “brain training” raises <b>general intelligence</b> is weak once studies use proper control groups (<Cite id="simons2016" />; <Cite id="sala2019" />). The best-established environmental route to broad gains is education — sustained learning of knowledge and skills (<Cite id="ritchie2018" />).</p>
         <p>MindForge is therefore built around <b>learning genuinely useful reasoning skills and knowledge</b> with the most effective learning methods known — retrieval practice, spacing, interleaving, immediate explanatory feedback and adaptive difficulty — rather than around a single “IQ drill”.</p>
       </div>
 
       <div class="section"><h2>Near and far transfer</h2>
-        <div class="transfer">
-          <div><b>Trained task</b>Getting better at exactly what you practise (e.g. 3-back). Almost always happens.</div>
-          <div><b>Near transfer</b>Improvement on similar, untrained tasks (e.g. a different n-back variant, other spatial-rotation tests). Common.</div>
-          <div><b>Far transfer</b>Improvement in different abilities or real life (e.g. n-back → school grades or IQ). Rare and contested; claims should be treated sceptically (<Cite id="barnett2002" />).</div>
-        </div>
+        <ol class="ladder">
+          {LADDER.map(([t, how, n, d], i) => (
+            <li class={'rung r' + i}>
+              <div class="rh"><span class="step" aria-hidden="true">{i + 1}</span><b>{t}</b><span class="lk"><span class="dots" aria-hidden="true">{[0, 1, 2].map((k) => <i class={k < n ? 'on' : ''} />)}</span>{how}</span></div>
+              <p>{d}{i === 2 ? <> (<Cite id="barnett2002" />).</> : '.'}</p>
+            </li>
+          ))}
+        </ol>
       </div>
 
       <div class="section"><h2>Evidence classification</h2>
@@ -70,6 +130,7 @@ export function Research() {
 
       <div class="section"><h2>Adaptive difficulty</h2>
         <div class="card prose">
+          <DifficultyCurve />
           <p>Each exercise has its own ability estimate on an open-ended level scale, updated after every item with a logistic (Rasch-style) model: the probability of success depends on the gap between your ability and the item’s level. Items are served near the level where you succeed about <b>78–80%</b> of the time — challenging but manageable. The score for each item combines correctness with hint use and, where appropriate, response time; speed tasks use a guessing-corrected speed–accuracy composite so random responding is never rewarded.</p>
           <p>Levels rise only when you succeed on harder items — volume alone never promotes you. Difficulty increases through genuine structure: more simultaneous rules, more reasoning steps, larger memory loads, subtler distractors and, where appropriate, time pressure. Levels continue beyond 100 (extended mastery) and are not IQ equivalents.</p>
           <p>Speed results are adjusted with a one-time simple-reaction-time calibration per device class (touch vs keyboard; iPhone vs desktop), which absorbs touchscreen, keyboard and display latency.</p>
@@ -77,13 +138,15 @@ export function Research() {
       </div>
 
       <div class="section"><h2>Item quality</h2>
-        <div class="card prose">
-          <p>Every objectively scored exercise is generated procedurally from a seed, with the answer computed and checked independently: series are validated against a library of alternative rules (rejecting any with two defensible continuations), matrix puzzles are checked attribute-by-attribute for ambiguity, logic grids, Sudoku, Kakuro, cage puzzles and knights-and-knaves are solved by exhaustive or constraint-propagating solvers to guarantee a unique solution, and nonograms are accepted only if solvable by line logic alone. Recently seen instances are avoided. Verbal, critical-thinking and science items come from original question banks written for MindForge.</p>
+        <p class="muted" style={{ fontSize: '14.5px', margin: '0 4px 12px' }}>Every objectively scored exercise is generated procedurally from a seed, with the answer computed and then checked independently.</p>
+        <div class="checks">
+          {QUALITY.map(([ic, t, d]) => <div class="chk"><span class="ci">{Icon[ic]({ size: 18 })}</span><div><b>{t}</b><span>{d}</span></div></div>)}
         </div>
+        <p class="note" style={{ margin: '10px 4px 0' }}>Each test run generates about 50,000 items across every exercise and level, checks that each is well-formed, and re-solves arithmetic, equations, series, logic and puzzle items with separate code.</p>
       </div>
 
       <div class="section"><h2>Evidence by domain</h2>
-        <div class="grid g2">{CATEGORIES.map((c) => { const n = DOMAIN_NOTES[c.id]; return n && <div class="card cat" style={catStyle(c.id)}><div class="row" style={{ marginBottom: '8px' }}><span class="ic" style={{ width: '32px', height: '32px', borderRadius: '10px', background: 'var(--c-soft)', color: 'var(--c)', display: 'grid', placeItems: 'center' }}>{CatIcon[c.id]({ size: 18 })}</span><h3>{c.name}</h3></div><p class="muted" style={{ fontSize: '14px' }}>{n[0]}</p><p class="note">{n[1].map((id, i) => <>{i ? '; ' : ''}<Cite id={id} /></>)}</p></div>; })}</div>
+        <div class="grid g2">{CATEGORIES.map((c) => { const n = DOMAIN_NOTES[c.id]; return n && <div class="card cat" style={catStyle(c.id)}><div class="row" style={{ marginBottom: '8px' }}><span class="dic">{CatIcon[c.id]({ size: 18 })}</span><h3>{c.name}</h3></div><p class="muted" style={{ fontSize: '14px' }}>{n[0]}</p><p class="note">{n[1].map((id, i) => <>{i ? '; ' : ''}<Cite id={id} /></>)}</p></div>; })}</div>
       </div>
 
       <div class="section"><h2>Beyond the app</h2>

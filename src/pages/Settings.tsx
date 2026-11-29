@@ -8,7 +8,8 @@ import { startSession } from '../ui/session-store';
 import { AssessmentDriver } from '../core/drivers';
 import { canPrompt, promptInstall } from '../ui/install';
 
-const Row = ({ t, d, children }: { t: string; d?: string; children: any }) => <div class="listrow" style={{ gap: '14px' }}><div class="t"><b style={{ whiteSpace: 'normal' }}>{t}</b>{d && <span style={{ whiteSpace: 'normal' }}>{d}</span>}</div>{children}</div>;
+/** A settings row; `ic` + `h` add an iOS-style coloured icon tile (h = OKLCH hue). */
+const Row = ({ t, d, ic, h, children }: { t: string; d?: string; ic?: string; h?: number; children: any }) => <div class="listrow" style={{ gap: '14px' }}>{ic && <span class="sico" style={{ '--h': h ?? 280 } as any}>{Icon[ic]({ size: 17 })}</span>}<div class="t"><b style={{ whiteSpace: 'normal' }}>{t}</b>{d && <span style={{ whiteSpace: 'normal' }}>{d}</span>}</div>{children}</div>;
 
 export function Settings() {
   const p = useProfile(); const s = p.settings;
@@ -27,15 +28,15 @@ export function Settings() {
     <div class="page">
       <header class="topbar"><div class="row"><button class="iconbtn" aria-label="Back" onClick={() => history.length > 1 ? history.back() : go('today')}>{Icon.back()}</button><h1 class="display">Settings</h1></div></header>
       <div class="section"><h2>Training</h2><div class="card">
-        <Row t="Daily duration" d="Default routine length"><Seg value={[30, 45, 60].includes(s.minutes) ? s.minutes : 0} options={[[30, '30'], [45, '45'], [60, '60']]} onChange={(v) => set('minutes', v)} label="Duration" /></Row>
-        <Row t="Optional breaks" d="Offer a 2-minute break in longer sessions"><Switch on={s.breaks} onChange={(v) => set('breaks', v)} label="Breaks" /></Row>
-        <Row t="Spoken stimuli" d="Use on-device speech for auditory memory tasks"><Switch on={s.speech} onChange={(v) => set('speech', v)} label="Speech" /></Row>
-        <Row t="Baseline assessment" d="Re-measure your starting levels"><button class="btn sm" onClick={() => startSession(new AssessmentDriver(p.assessments.length ? 'benchmark' : 'baseline'))}>{p.assessments.length ? 'Benchmark' : 'Start'}</button></Row>
+        <Row ic="clock" h={280} t="Daily duration" d="Default routine length"><Seg value={[30, 45, 60].includes(s.minutes) ? s.minutes : 0} options={[[30, '30'], [45, '45'], [60, '60']]} onChange={(v) => set('minutes', v)} label="Duration" /></Row>
+        <Row ic="coffee" h={55} t="Optional breaks" d="Offer a 2-minute break in longer sessions"><Switch on={s.breaks} onChange={(v) => set('breaks', v)} label="Breaks" /></Row>
+        <Row ic="voice" h={200} t="Spoken stimuli" d="Use on-device speech for auditory memory tasks"><Switch on={s.speech} onChange={(v) => set('speech', v)} label="Speech" /></Row>
+        <Row ic="target" h={250} t="Baseline assessment" d="Re-measure your starting levels"><button class="btn sm" onClick={() => startSession(new AssessmentDriver(p.assessments.length ? 'benchmark' : 'baseline'))}>{p.assessments.length ? 'Benchmark' : 'Start'}</button></Row>
       </div></div>
       <div class="section"><h2>Appearance & feedback</h2><div class="card">
-        <Row t="Theme"><Seg value={s.theme} options={[['system', 'Auto'], ['light', 'Light'], ['dark', 'Dark']]} onChange={(v) => set('theme', v)} label="Theme" /></Row>
-        <Row t="Haptics" d="Subtle vibration on supported devices"><Switch on={s.haptics} onChange={(v) => set('haptics', v)} label="Haptics" /></Row>
-        <Row t="Sounds" d="Soft tones for feedback"><Switch on={s.sound} onChange={(v) => set('sound', v)} label="Sounds" /></Row>
+        <Row ic="moon" h={265} t="Theme"><Seg value={s.theme} options={[['system', 'Auto'], ['light', 'Light'], ['dark', 'Dark']]} onChange={(v) => set('theme', v)} label="Theme" /></Row>
+        <Row ic="vibrate" h={320} t="Haptics" d="Subtle vibration on supported devices"><Switch on={s.haptics} onChange={(v) => set('haptics', v)} label="Haptics" /></Row>
+        <Row ic="sound" h={170} t="Sounds" d="Soft tones for feedback"><Switch on={s.sound} onChange={(v) => set('sound', v)} label="Sounds" /></Row>
       </div></div>
 
       <div class="section"><h2>Sync across devices</h2><div class="card stack">
@@ -69,12 +70,12 @@ export function Settings() {
       <div class="section"><h2>Install & storage</h2><div class="card stack">
         {!standalone && canPrompt() && <button class="btn primary" onClick={() => void promptInstall()}>{Icon.download()}Install MindForge</button>}
         {!standalone && <p class="muted" style={{ fontSize: '14px' }}>{isIOS ? <>Install on your iPhone: tap <b>Share</b> → <b>Add to Home Screen</b>. MindForge then opens full-screen and works offline.</> : <>Install from your browser’s menu (“Install MindForge” / “Install app”) for a full-screen, offline-capable app.</>}</p>}
-        <Row t="Persistent storage" d={persisted ? 'Granted — the browser will not clear your data under storage pressure.' : 'Ask the browser to protect your local data from automatic clean-up.'}>{!persisted && <button class="btn sm" onClick={async () => { const ok = await requestPersistence(); setPersisted(ok); toast(ok ? 'Storage protected' : 'The browser declined; installing to the home screen usually helps.'); }}>Request</button>}</Row>
+        <Row ic="shield" h={150} t="Persistent storage" d={persisted ? 'Granted — the browser will not clear your data under storage pressure.' : 'Ask the browser to protect your local data from automatic clean-up.'}>{!persisted && <button class="btn sm" onClick={async () => { const ok = await requestPersistence(); setPersisted(ok); toast(ok ? 'Storage protected' : 'The browser declined; installing to the home screen usually helps.'); }}>Request</button>}</Row>
         <p class="note">Everything — exercise generation, scoring, adaptive difficulty and routines — runs on your device. No data leaves it unless you turn on sync.</p>
       </div></div>
 
       <div class="section"><h2>Data</h2><div class="card">
-        <Row t="Reset all progress" d={armed ? 'This permanently deletes all progress on this device and cannot be undone. Export a backup first if you might want it.' : 'Permanently deletes local progress on this device'}>{armed ? <span class="row"><button class="btn sm" onClick={() => setArmed(false)}>Cancel</button><button class="btn sm" style={{ background: 'var(--bad)', color: '#fff' }} onClick={() => { const e = emptyProfile(); e.sync = getProfile().sync; replaceProfile(e); setArmed(false); toast('Progress reset'); go('today'); }}>Delete everything</button></span> : <button class="btn sm" style={{ color: 'var(--bad)' }} onClick={() => setArmed(true)}>Reset…</button>}</Row>
+        <Row ic="trash" h={22} t="Reset all progress" d={armed ? 'This permanently deletes all progress on this device and cannot be undone. Export a backup first if you might want it.' : 'Permanently deletes local progress on this device'}>{armed ? <span class="row"><button class="btn sm" onClick={() => setArmed(false)}>Cancel</button><button class="btn sm" style={{ background: 'var(--bad)', color: '#fff' }} onClick={() => { const e = emptyProfile(); e.sync = getProfile().sync; replaceProfile(e); setArmed(false); toast('Progress reset'); go('today'); }}>Delete everything</button></span> : <button class="btn sm" style={{ color: 'var(--bad)' }} onClick={() => setArmed(true)}>Reset…</button>}</Row>
       </div></div>
       <div class="section" style={{ textAlign: 'center', paddingBottom: '20px' }}><Brand size={40} /><p class="faint" style={{ fontSize: '13px', marginTop: '6px' }}>MindForge · free, offline-first cognitive training · version {(import.meta as any).env?.VITE_VERSION || '1.0'}</p></div>
       {showSql && <Sheet onClose={() => setShowSql(false)} label="Sync setup"><h2 class="display" style={{ fontSize: '24px' }}>Set up free sync</h2><div class="prose" style={{ marginTop: '10px' }}><p>1. Create a free project at supabase.com (no billing needed for personal use).</p><p>2. In the project’s <b>SQL editor</b>, run:</p><pre class="code" style={{ fontSize: '12px', whiteSpace: 'pre-wrap' }}>{SYNC_SQL}</pre><p>3. Copy the <b>Project URL</b> and the public <b>anon</b> key from Project Settings → API, paste them here, then create an account. Never paste the secret <i>service_role</i> key.</p><p>4. On your other device, enter the same URL, key, email and password.</p><p>Row Level Security ensures each account can read and write only its own progress.</p></div><button class="btn block" style={{ marginTop: '12px' }} onClick={() => { navigator.clipboard?.writeText(SYNC_SQL); toast('SQL copied'); }}>Copy SQL</button></Sheet>}
