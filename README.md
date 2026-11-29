@@ -1,5 +1,7 @@
 # MindForge
 
+**Live app:** https://chess0master1-lang.github.io/MindForge/ — open in Safari on iPhone → Share → Add to Home Screen.
+
 A free, offline-first, scientifically grounded cognitive training app. It is a Progressive Web App
 that installs to the iPhone home screen and runs on Windows. **167 exercise types** in 13 domains, each with
 unlimited procedurally generated, independently verified items, adaptive difficulty, spaced mistake review

@@ -15,27 +15,26 @@ _Last updated: 29 November 2026_
 | Research tab with 50 real sources (DOI links) and per-exercise evidence ratings | Done | Manual review |
 | Persistence (IndexedDB, saved after every item), backup export/import with merge | Done | `tests/sync.test.ts`, E2E reload test |
 | Cross-device sync (Supabase REST, RLS, offline-tolerant) | Implemented | `tests/sync.test.ts` against a mock of the Supabase auth/REST API (iPhone ↔ desktop, offline catch-up, user isolation, wrong password). **Not yet tested against a live Supabase project** (needs your account). |
-| PWA: manifest, icons, iOS splash screens, service worker, offline | Done | E2E in WebKit: manifest/icons served, service worker active, app and exercises work with the network disabled |
+| PWA: manifest, icons, iOS splash screens, service worker, offline | Done | E2E in WebKit, locally and against the live site: manifest/icons served, service worker active, app and exercises work with the network disabled |
 | Responsive UI (iPhone SE → Pro Max → desktop), light/dark themes | Done | E2E in WebKit on iPhone 15 Pro Max, iPhone SE and 1440×900; no horizontal overflow on any page |
 
 **Latest results:** 202 unit/verification/simulation/performance tests passed; 57/57 browser tests passed in WebKit (8 end-to-end scenarios and 11 accessibility audits — light and dark, plus the training screen — on iPhone 15 Pro Max, iPhone SE and desktop). The axe audits report no serious or critical WCAG 2 A/AA violations.
 
 ## Deployment
 
-The app is a static site (`npm run build` → `dist/`) with no backend.
+**Live:** https://chess0master1-lang.github.io/MindForge/ — GitHub Pages (free), served over HTTPS from the `gh-pages`
+branch of the public repository `chess0master1-lang/MindForge`. It does not depend on this computer: every core feature
+runs in the browser, and after the first visit the service worker keeps the app available offline.
 
-**Available now (interim):** a hosted preview at https://claude.ai/artifact/Q8eYx27tPic3zRMR8SwCVR (private to your claude.ai
-account; open it on the iPhone while signed in). In that frame, progress is saved in the browser, but home-screen install,
-the offline service worker and cloud sync are unavailable (claude.ai blocks them); use Copy/Paste backup to move progress.
-Rebuild it with `npm run build && node scripts/build-artifact.mjs`.
-
-**Permanent public site:** the code is on GitHub (`chess0master1-lang/MindForge`) and the built site is on its `gh-pages`
-branch. GitHub Pages serves it at https://chess0master1-lang.github.io/MindForge/ once the repository is **public** and
-Settings → Pages is set to *Deploy from a branch → gh-pages → / (root)* (free Pages hosting requires a public repository).
-After that, every push to `main` is tested, rebuilt and republished by `.github/workflows/deploy.yml`.
-
-Netlify was also tried: the account's free credits are exhausted, so new deploys are blocked (adding credits would mean
-paying, so this was not done). An empty site `mindforge-cognitive` was created during the attempt and can be deleted.
+- Every push to `main` runs `.github/workflows/deploy.yml`: install, unit/verification tests, build, publish to `gh-pages`.
+- Verified on the live site (29 Nov 2026): all pages, assets, manifest, icons and splash screens served with correct types;
+  65/65 Playwright tests passed against the live URL in WebKit on iPhone 15 Pro Max, iPhone SE, iPhone landscape and
+  desktop (navigation, training, persistence across reloads, service worker, offline mode, accessibility in light/dark).
+- Run the browser suite against the live site: `$env:BASE_URL = "https://chess0master1-lang.github.io/MindForge/"; npx playwright test`.
+- `deploy.ps1` republishes manually; `deploy-cloudflare.ps1` is an alternative host.
+- The earlier claude.ai artifact preview is superseded by the live site.
+- Netlify was tried first: the account's free credits are exhausted (adding credits would cost money, so it was not
+  done). An empty site `mindforge-cognitive` was created during that attempt and can be deleted from the Netlify dashboard.
 
 ## Known limitations
 

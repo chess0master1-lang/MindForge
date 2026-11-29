@@ -4,7 +4,7 @@ import AxeBuilder from '@axe-core/playwright';
 for (const scheme of ['light', 'dark'] as const) for (const path of ['/#/today', '/#/library', '/#/progress', '/#/research', '/#/settings']) {
   test(`accessibility (${scheme}): ${path}`, async ({ page }) => {
     await page.emulateMedia({ colorScheme: scheme });
-    await page.goto(path);
+    await page.goto('.' + path);
     await page.waitForTimeout(700);
     const r = await new AxeBuilder({ page }).withTags(['wcag2a', 'wcag2aa']).analyze();
     const serious = r.violations.filter((v) => v.impact === 'serious' || v.impact === 'critical');
@@ -14,7 +14,7 @@ for (const scheme of ['light', 'dark'] as const) for (const path of ['/#/today',
 }
 
 test('accessibility: training screen with feedback', async ({ page }) => {
-  await page.goto('/#/library?ex=matrix');
+  await page.goto('./#/library?ex=matrix');
   await page.getByRole('button', { name: /Start/ }).last().click();
   const intro = page.locator('.stage.intro .btn.primary');
   try { await intro.waitFor({ state: 'visible', timeout: 2500 }); await intro.click(); } catch { /* no intro */ }

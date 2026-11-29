@@ -16,7 +16,7 @@ test.beforeEach(async ({ page }) => {
 });
 
 test('home shows today’s routine with a prominent Start button', async ({ page }) => {
-  await page.goto('/#/today');
+  await page.goto('./#/today');
   await expect(page.getByRole('button', { name: /Start training|Resume training|Train again/ })).toBeVisible();
   await expect(page.getByText('Today’s training')).toBeVisible();
   await noHorizontalOverflow(page);
@@ -24,21 +24,21 @@ test('home shows today’s routine with a prominent Start button', async ({ page
 });
 
 test('navigation between the four tabs and settings', async ({ page }) => {
-  await page.goto('/#/today');
+  await page.goto('./#/today');
   for (const [name, heading] of [['Library', 'Exercise Library'], ['Progress', 'Progress'], ['Research', 'Research'], ['Today', /Good (morning|afternoon|evening|night)/]] as const) {
     await page.getByRole('link', { name }).filter({ visible: true }).first().click();
     await expect(page.getByRole('heading', { level: 1, name: heading })).toBeVisible();
     await noHorizontalOverflow(page);
     await shot(page, String(name).toLowerCase());
   }
-  await page.goto('/#/settings');
+  await page.goto('./#/settings');
   await expect(page.getByRole('heading', { name: 'Settings' })).toBeVisible();
   await noHorizontalOverflow(page);
   await shot(page, 'settings');
 });
 
 test('library search, filter, detail sheet and unlimited practice with feedback', async ({ page }) => {
-  await page.goto('/#/library');
+  await page.goto('./#/library');
   await page.getByLabel('Search exercises').fill('number series');
   await expect(page.locator('.excard', { hasText: 'Number Series' })).toBeVisible();
   await page.locator('.excard', { hasText: 'Number Series' }).click();
@@ -63,7 +63,7 @@ test('library search, filter, detail sheet and unlimited practice with feedback'
 });
 
 test('progress persists across reloads (IndexedDB)', async ({ page }) => {
-  await page.goto('/#/library');
+  await page.goto('./#/library');
   await page.getByLabel('Search exercises').fill('vocabulary');
   await page.locator('.excard', { hasText: /^.*Vocabulary/ }).first().click();
   await page.getByRole('button', { name: /Start/ }).last().click();
@@ -72,12 +72,12 @@ test('progress persists across reloads (IndexedDB)', async ({ page }) => {
   await expect(page.locator('.fb')).toBeVisible();
   await page.waitForTimeout(600);
   await page.reload();
-  await page.goto('/#/progress');
+  await page.goto('./#/progress');
   await expect(page.locator('.kpi', { hasText: 'items solved' }).locator('b')).toHaveText(/^[1-9]/);
 });
 
 test('daily routine starts, can skip an item, and records progress', async ({ page }) => {
-  await page.goto('/#/today');
+  await page.goto('./#/today');
   await page.getByRole('button', { name: /Start training|Resume training|Train again/ }).click();
   await expect(page.locator('.player')).toBeVisible();
   await shot(page, 'routine-intro');
@@ -97,34 +97,34 @@ test('daily routine starts, can skip an item, and records progress', async ({ pa
 
 test('dark mode renders with dark surfaces', async ({ page }) => {
   await page.emulateMedia({ colorScheme: 'dark' });
-  await page.goto('/#/today');
+  await page.goto('./#/today');
   const bg = await page.evaluate(() => getComputedStyle(document.body).backgroundColor);
   expect(bg).toMatch(/rgb\((1[0-9]|[0-9]), (1[0-9]|[0-9]), (2[0-9]|1[0-9])\)/);
   await shot(page, 'today-dark');
-  await page.goto('/#/library'); await shot(page, 'library-dark');
-  await page.goto('/#/progress'); await shot(page, 'progress-dark');
+  await page.goto('./#/library'); await shot(page, 'library-dark');
+  await page.goto('./#/progress'); await shot(page, 'progress-dark');
 });
 
 test('PWA: manifest, icons and service worker are served', async ({ page, request }) => {
-  const m = await (await request.get('/manifest.webmanifest')).json();
+  const m = await (await request.get('manifest.webmanifest')).json();
   expect(m.display).toBe('standalone');
-  for (const ic of m.icons) expect((await request.get('/' + ic.src.replace('./', ''))).ok()).toBe(true);
-  expect((await request.get('/sw.js')).ok()).toBe(true);
-  expect((await request.get('/icons/apple-touch-icon.png')).ok()).toBe(true);
-  await page.goto('/#/today');
+  for (const ic of m.icons) expect((await request.get(ic.src.replace('./', ''))).ok()).toBe(true);
+  expect((await request.get('sw.js')).ok()).toBe(true);
+  expect((await request.get('icons/apple-touch-icon.png')).ok()).toBe(true);
+  await page.goto('./#/today');
   const reg = await page.evaluate(async () => { const r = await navigator.serviceWorker.ready; return !!r.active; });
   expect(reg).toBe(true);
 });
 
 test('offline: after first load the app and exercise generation work without network', async ({ page, context }) => {
-  await page.goto('/#/today');
+  await page.goto('./#/today');
   await page.evaluate(async () => { await navigator.serviceWorker.ready; });
   await page.reload(); // ensure the page is controlled by the SW
   await page.waitForFunction(() => !!navigator.serviceWorker.controller);
   await context.setOffline(true);
   await page.reload();
   await expect(page.getByRole('button', { name: /Start training|Resume training|Train again/ })).toBeVisible();
-  await page.goto('/#/library');
+  await page.goto('./#/library');
   await page.getByLabel('Search exercises').fill('matrix');
   await page.locator('.excard', { hasText: 'Matrix Reasoning' }).click();
   await page.getByRole('button', { name: /Start/ }).last().click();
