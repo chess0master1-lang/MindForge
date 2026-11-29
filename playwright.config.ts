@@ -11,6 +11,7 @@ export default defineConfig({
   projects: [
     { name: 'iphone-pro-max', use: { ...devices['iPhone 15 Pro Max'], browserName: 'webkit' } },
     { name: 'iphone-se', use: { ...devices['iPhone SE'], browserName: 'webkit' } },
+    { name: 'iphone-landscape', use: { ...devices['iPhone 15 Pro Max landscape'], browserName: 'webkit' }, testMatch: /app\.spec/ },
     { name: 'desktop', use: { browserName: 'webkit', viewport: { width: 1440, height: 900 } } },
   ],
 });
