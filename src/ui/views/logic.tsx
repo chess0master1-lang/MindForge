@@ -57,7 +57,19 @@ export function LogicGridView({ item, onAnswer, answered }: P) {
             <tr class={pi === n - 1 ? '' : ''}><th style={{ textAlign: 'right' }}>{p}</th><th />
               {d.cats.map((c, ci) => c.vals.map((_, vi) => { const k = `${pi}-${ci}-${vi}`; const m = marks[k] || 0; return <td class={(m === 1 ? 'x' : m === 2 ? 'o' : '') + (vi === n - 1 && ci < d.cats.length - 1 ? ' sep' : '')} onClick={() => { cyc(k); if (((marks[k] || 0) + 1) % 3 === 2) setFromMark(ci, pi, vi); }} aria-label={`${p} – ${c.vals[vi]}`}>{m === 1 ? '✕' : m === 2 ? '●' : ''}</td>; }))}
             </tr>
-          ))}</tbody>
+          ))}
+          {/* attribute × attribute sub-grids (classic staircase layout) */}
+          {d.cats.slice(0, -1).map((rc, ri) => rc.vals.map((rv, rvi) => (
+            <tr class={rvi === 0 ? 'subtop' : ''}><th style={{ textAlign: 'right' }}>{rv}</th><th />
+              {d.cats.map((c, ci) => c.vals.map((_, vi) => {
+                const sep = vi === n - 1 && ci < d.cats.length - 1 ? ' sep' : '';
+                if (ci <= ri) return <td class={'void' + sep} />;
+                const k = `a${ri}.${rvi}-${ci}.${vi}`; const m = marks[k] || 0;
+                return <td class={(m === 1 ? 'x' : m === 2 ? 'o' : '') + sep} onClick={() => cyc(k)} aria-label={`${rv} – ${c.vals[vi]}`}>{m === 1 ? '✕' : m === 2 ? '●' : ''}</td>;
+              }))}
+            </tr>
+          )))}
+          </tbody>
         </table>
       </div>
       <div class="card" style={{ marginTop: '14px' }}>

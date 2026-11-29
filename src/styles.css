@@ -500,6 +500,8 @@ sup.star { position: static; width: auto; height: auto; background: none; color:
 .lgrid td { width: 32px; height: 32px; border: 1px solid var(--line-2); text-align: center; background: var(--surface); cursor: pointer; font-size: 15px; user-select: none; -webkit-user-select: none; }
 .lgrid td.x { color: var(--ink-3); } .lgrid td.o { color: var(--good); font-weight: 800; }
 .lgrid td.sep { border-right: 2.5px solid var(--ink-3); }
+.lgrid td.void { background: transparent; border-color: transparent; cursor: default; }
+.lgrid tr.subtop td:not(.void), .lgrid tr.subtop th { border-top: 2.5px solid var(--ink-3); }
 .lgrid tr.sepb td { border-bottom: 2.5px solid var(--ink-3); }
 .assign { display: grid; gap: 10px; }
 .assign .ar { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; padding: 10px 12px; background: var(--surface); border: 1px solid var(--line); border-radius: 14px; }
