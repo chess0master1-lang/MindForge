@@ -14,7 +14,7 @@ export function Gallery() {
   return (
     <div class="page">
       <h1 class="display">Gallery</h1>
-      {q.get('demo') === '1' && <button class="btn" onClick={() => { if (confirm('Replace ALL local progress with a simulated 8-week history? (developer tool)')) { replaceProfile(demoProfile()); go('/progress'); } }}>Load simulated history (replaces local data)</button>}
+      {q.get('demo') === '1' && <button class="btn" onClick={() => { replaceProfile(demoProfile()); go('progress'); }}>Load simulated history (replaces local data)</button>}
       <input type="range" min={1} max={150} value={lvl} onInput={(e) => setLvl(+(e.target as HTMLInputElement).value)} /> level {lvl}
       {ids.map((id) => { const e = EX[id]; let it; try { it = e.generate(new RNG(seed + id), lvl); } catch (err: any) { return <div class="card">ERROR {id}: {err.message}</div>; } return (
         <div class="card cat stage" style={{ ...catStyle(e.category), marginTop: '16px' }} key={id + lvl + seed}>

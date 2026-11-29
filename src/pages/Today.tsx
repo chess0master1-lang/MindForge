@@ -49,7 +49,7 @@ export function Today() {
     <div class="page">
       <header class="topbar">
         <div><div class="sub">{dateStr}</div><h1 class="display">{greet}</h1></div>
-        <button class="iconbtn" aria-label="Settings" onClick={() => go('/settings')}>{Icon.settings()}</button>
+        <button class="iconbtn" aria-label="Settings" onClick={() => go('prefs')}>{Icon.settings()}</button>
       </header>
 
       {!p.onboarded && !p.assessments.length && (
@@ -90,7 +90,7 @@ export function Today() {
           <div class="bars7">{week.map((k) => { const m = dm[k] || 0; const d = new Date(k + 'T12:00'); return <div class={k === today() ? 'today' : ''} title={`${Math.round(m)} min`}><div class="b" style={{ height: '100%' }}><i style={{ height: `${Math.min(100, (m / maxW) * 100)}%` }} /></div><span>{d.toLocaleDateString(undefined, { weekday: 'narrow' })}</span></div>; })}</div>
         </div>
         <div class="card">
-          <div class="hd"><h3>Strengths & focus areas</h3><a class="link" href="#/progress">Progress</a></div>
+          <div class="hd"><h3>Strengths & focus areas</h3><a class="link" href="#progress">Progress</a></div>
           {st.all.length < 2 ? <p class="empty">Train in a few domains to see your profile.</p> : (
             <div>
               {st.strong.slice(0, 2).map((x) => <div class="catbar cat" style={catStyle(x.c)}><span class="ic">{CatIcon[x.c]({ size: 17 })}</span><div><div class="nm"><span>{CAT[x.c].name}</span><span class="v">Lv {levelText(x.v)}</span></div><div class="tr"><i style={{ width: `${Math.min(100, (x.v / Math.max(...st.all.map((a) => a.v))) * 100)}%` }} /></div></div><span class="faint" style={{ fontSize: '11px' }}>strength</span></div>)}

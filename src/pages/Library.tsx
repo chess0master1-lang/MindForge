@@ -13,7 +13,8 @@ import { SRC } from '../research/sources';
 import { dueMistakes } from '../core/session';
 
 let openFn: ((id: string) => void) | null = null;
-export const openExercise = (id: string) => { if (openFn) openFn(id); else location.hash = '/library?ex=' + id; };
+let pending: string | null = null;
+export const openExercise = (id: string) => { if (openFn) openFn(id); else { pending = id; location.hash = 'library'; } };
 
 export function ExCard({ id, onOpen }: { id: string; onOpen: () => void }) {
   const p = getProfile(); const e = EX[id]; const st = p.ex[id];
@@ -73,7 +74,7 @@ export function Library() {
   const p = useProfile();
   const [q, setQ] = useState(''); const [cat, setCat] = useState<CategoryId | 'all' | 'fav' | 'recent'>('all'); const [ev, setEv] = useState<Evidence | 'any'>('any'); const [diff, setDiff] = useState<'any' | 'new' | 'low' | 'high'>('any');
   const [open, setOpen] = useState<string | null>(null);
-  useEffect(() => { openFn = setOpen; const h = location.hash.match(/ex=([\w-]+)/); if (h && EX[h[1]]) setOpen(h[1]); return () => { openFn = null; }; }, []);
+  useEffect(() => { openFn = setOpen; const h = location.hash.match(/ex=([\w-]+)/); const id = pending || (h && h[1]); pending = null; if (id && EX[id]) setOpen(id); return () => { openFn = null; }; }, []);
   const list = useMemo(() => {
     const s = q.trim().toLowerCase();
     return EXERCISES.filter((e) => {

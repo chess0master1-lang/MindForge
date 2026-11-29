@@ -15,11 +15,13 @@ export function useProfile(): Profile {
 
 /* ── hash router ── */
 export function useRoute() {
-  const [r, setR] = useState(location.hash.slice(1) || '/today');
-  useEffect(() => { const f = () => setR(location.hash.slice(1) || '/today'); addEventListener('hashchange', f); return () => removeEventListener('hashchange', f); }, []);
+  const [r, setR] = useState(currentRoute());
+  useEffect(() => { const f = () => setR(currentRoute()); addEventListener('hashchange', f); return () => removeEventListener('hashchange', f); }, []);
   return r;
 }
-export const go = (path: string) => { if (location.hash.slice(1) !== path) location.hash = path; };
+/** Routes are plain hash names (#today, #library, #progress, #research, #prefs) so deep links survive hosts that only pass simple fragments. */
+export function currentRoute() { const h = location.hash.replace(/^#\/?/, '').split('?')[0]; const r = h === 'settings' ? 'prefs' : h; return r || 'today'; }
+export const go = (name: string) => { const n = name.replace(/^\//, ''); if (currentRoute() !== n) location.hash = n; };
 
 /* ── toast ── */
 let toastFn: ((m: string) => void) | null = null;

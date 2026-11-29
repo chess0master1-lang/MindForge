@@ -16,6 +16,7 @@ export function Settings() {
   const [url, setUrl] = useState(p.sync?.url || builtInConfig()?.url || ''); const [anon, setAnon] = useState(p.sync?.anon || builtInConfig()?.anon || '');
   const [email, setEmail] = useState(p.sync?.email || ''); const [pw, setPw] = useState(''); const [busy, setBusy] = useState(false); const [showSql, setShowSql] = useState(false);
   const [persisted, setPersisted] = useState<boolean | null>(null);
+  const [armed, setArmed] = useState(false); const [paste, setPaste] = useState<string | null>(null);
   useEffect(() => { navigator.storage?.persisted?.().then(setPersisted).catch(() => setPersisted(null)); }, []);
   const set = (k: keyof typeof s, v: any) => mutate((x) => { (x.settings as any)[k] = v; x.settings.updatedAt = Date.now(); });
   const download = () => { const blob = new Blob([exportJSON()], { type: 'application/json' }); const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = `mindforge-backup-${new Date().toISOString().slice(0, 10)}.json`; document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 2000); toast('Backup downloaded'); };
@@ -24,7 +25,7 @@ export function Settings() {
   const isIOS = /iPhone|iPad|iPod/.test(navigator.userAgent); const standalone = matchMedia('(display-mode: standalone)').matches || (navigator as any).standalone;
   return (
     <div class="page">
-      <header class="topbar"><div class="row"><button class="iconbtn" aria-label="Back" onClick={() => history.length > 1 ? history.back() : go('/today')}>{Icon.back()}</button><h1 class="display">Settings</h1></div></header>
+      <header class="topbar"><div class="row"><button class="iconbtn" aria-label="Back" onClick={() => history.length > 1 ? history.back() : go('today')}>{Icon.back()}</button><h1 class="display">Settings</h1></div></header>
       <div class="section"><h2>Training</h2><div class="card">
         <Row t="Daily duration" d="Default routine length"><Seg value={[30, 45, 60].includes(s.minutes) ? s.minutes : 0} options={[[30, '30'], [45, '45'], [60, '60']]} onChange={(v) => set('minutes', v)} label="Duration" /></Row>
         <Row t="Optional breaks" d="Offer a 2-minute break in longer sessions"><Switch on={s.breaks} onChange={(v) => set('breaks', v)} label="Breaks" /></Row>
@@ -39,7 +40,7 @@ export function Settings() {
 
       <div class="section"><h2>Sync across devices</h2><div class="card stack">
         <p class="muted" style={{ fontSize: '14px' }}>Without an account, progress is stored only on this device (in its browser storage). To use the same progress on your iPhone and computer, connect a free Supabase project you own — or move progress manually with a backup file.</p>
-        {authed ? <>
+        {(window as any).__MF_HOSTED_ARTIFACT ? <p class="note">This preview runs inside claude.ai, which blocks connections to sync services. Use the installed web version for cloud sync, or move progress with Copy / Paste backup below.</p> : authed ? <>
           <Row t={`Signed in as ${p.sync?.email || 'you'}`} d={ss.status === 'syncing' ? 'Syncing…' : ss.status === 'error' ? ss.message : ss.status === 'offline' ? ss.message : p.sync?.lastSync ? `Last synced ${new Date(p.sync.lastSync).toLocaleString()}` : 'Not yet synced'}><button class="btn sm" onClick={() => void syncNow()} disabled={ss.status === 'syncing'}>{Icon.refresh()}Sync now</button></Row>
           <button class="btn ghost sm" onClick={() => { signOut(); toast('Signed out. Local progress is kept.'); }}>Sign out</button>
         </> : <>
@@ -58,7 +59,10 @@ export function Settings() {
         <div class="row wrap" style={{ borderTop: '1px solid var(--line)', paddingTop: '12px' }}>
           <button class="btn sm" onClick={download}>{Icon.download()}Export backup</button>
           <button class="btn sm" onClick={upload}>{Icon.upload()}Import & merge backup</button>
+          <button class="btn sm" onClick={async () => { try { await navigator.clipboard.writeText(exportJSON()); toast('Backup copied to the clipboard'); } catch { setPaste(exportJSON()); } }}>Copy backup</button>
+          <button class="btn sm ghost" onClick={() => setPaste(paste === null ? '' : null)}>Paste backup</button>
         </div>
+        {paste !== null && <div class="stack"><textarea class="input" id="backup-text" value={paste} onInput={(e) => setPaste((e.target as HTMLTextAreaElement).value)} placeholder="Paste a MindForge backup here, or copy the text shown" aria-label="Backup text" style={{ minHeight: '110px', fontFamily: 'var(--font-mono)', fontSize: '12px' }} /><button class="btn sm primary" disabled={!paste.trim()} onClick={() => { const r = importJSON(paste); toast(r.message); if (r.ok) setPaste(null); }}>Merge pasted backup</button></div>}
         <p class="note">Imports merge with existing progress (nothing is overwritten). Transfer a backup between devices via iCloud Drive, AirDrop or email.</p>
       </div></div>
 
@@ -70,7 +74,7 @@ export function Settings() {
       </div></div>
 
       <div class="section"><h2>Data</h2><div class="card">
-        <Row t="Reset all progress" d="Permanently deletes local progress on this device"><button class="btn sm" style={{ color: 'var(--bad)' }} onClick={() => { if (confirm('Delete all MindForge progress on this device? Export a backup first if you might want it later. This cannot be undone.')) { const e = emptyProfile(); e.sync = getProfile().sync; replaceProfile(e); toast('Progress reset'); go('/today'); } }}>Reset</button></Row>
+        <Row t="Reset all progress" d={armed ? 'This permanently deletes all progress on this device and cannot be undone. Export a backup first if you might want it.' : 'Permanently deletes local progress on this device'}>{armed ? <span class="row"><button class="btn sm" onClick={() => setArmed(false)}>Cancel</button><button class="btn sm" style={{ background: 'var(--bad)', color: '#fff' }} onClick={() => { const e = emptyProfile(); e.sync = getProfile().sync; replaceProfile(e); setArmed(false); toast('Progress reset'); go('today'); }}>Delete everything</button></span> : <button class="btn sm" style={{ color: 'var(--bad)' }} onClick={() => setArmed(true)}>Reset…</button>}</Row>
       </div></div>
       <div class="section" style={{ textAlign: 'center', paddingBottom: '20px' }}><Brand size={40} /><p class="faint" style={{ fontSize: '13px', marginTop: '6px' }}>MindForge · free, offline-first cognitive training · version {(import.meta as any).env?.VITE_VERSION || '1.0'}</p></div>
       {showSql && <Sheet onClose={() => setShowSql(false)} label="Sync setup"><h2 class="display" style={{ fontSize: '24px' }}>Set up free sync</h2><div class="prose" style={{ marginTop: '10px' }}><p>1. Create a free project at supabase.com (no billing needed for personal use).</p><p>2. In the project’s <b>SQL editor</b>, run:</p><pre class="code" style={{ fontSize: '12px', whiteSpace: 'pre-wrap' }}>{SYNC_SQL}</pre><p>3. Copy the <b>Project URL</b> and the public <b>anon</b> key from Project Settings → API, paste them here, then create an account. Never paste the secret <i>service_role</i> key.</p><p>4. On your other device, enter the same URL, key, email and password.</p><p>Row Level Security ensures each account can read and write only its own progress.</p></div><button class="btn block" style={{ marginTop: '12px' }} onClick={() => { navigator.clipboard?.writeText(SYNC_SQL); toast('SQL copied'); }}>Copy SQL</button></Sheet>}
