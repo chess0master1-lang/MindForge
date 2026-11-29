@@ -103,6 +103,56 @@ export const PASSAGES: Passage[] = [
     ],
     summary: { o: ['Every flat map distorts the globe, so choosing a projection means choosing which properties to preserve for a purpose.', 'Navigation maps enlarge polar regions.', 'Equal-area maps are the most accurate.', 'Maps should not be used in classrooms.'], a: 0, why: 'The first expresses the general trade-off thesis.' },
   },
+  {
+    id: 'p-advantage', title: 'Who should do what?', level: 3,
+    text: 'Suppose one person can both bake bread and repair bicycles faster than a neighbour. It might seem that the faster person should do everything. The principle of comparative advantage shows otherwise. What matters is opportunity cost: what each person gives up by spending an hour on one task rather than the other. If the faster person is far better at repairs but only slightly better at baking, each hour spent baking costs them many lost repairs, while the neighbour gives up comparatively little by baking. When each specialises in the task with the lower opportunity cost and they trade, the pair can produce more of both goods than if each worked alone. The argument does not require that trade be fair in every respect, only that both parties gain relative to self-sufficiency.',
+    qs: [
+      { q: 'According to the passage, specialisation should be decided by:', o: ['Who is faster at each task', 'Opportunity cost — what each person gives up', 'Who enjoys each task more', 'Which task is more valuable'], a: 1, why: 'The passage says what matters is opportunity cost.', t: 'detail' },
+      { q: 'Why should the neighbour bake even though the other person bakes faster?', o: ['Because the neighbour bakes better bread', 'Because the neighbour’s opportunity cost of baking is lower', 'Because baking is easier than repairs', 'Because trade is always fair'], a: 1, why: 'The neighbour gives up comparatively little by baking.', t: 'inference' },
+      { q: 'What does the final sentence clarify?', o: ['That trade is always perfectly fair', 'That the claim is only that both gain compared with working alone', 'That specialisation never helps', 'That bicycles are more valuable than bread'], a: 1, why: 'It limits the claim to mutual gain relative to self-sufficiency.', t: 'purpose' },
+    ],
+    summary: { o: ['Even someone better at everything gains by specialising in the task with the lowest opportunity cost and trading, as both parties end up better off than alone.', 'The faster worker should do every task.', 'Bread and bicycles are both important goods.', 'Trade is always fair to both sides.'], a: 0, why: 'The first summary states the principle and its conclusion without distortion.' },
+  },
+  {
+    id: 'p-albedo', title: 'A reinforcing loop in the Arctic', level: 3,
+    text: 'Fresh snow and sea ice reflect most of the sunlight that reaches them, whereas open ocean absorbs most of it. When warming melts some ice, more dark water is exposed, which absorbs more energy and warms further, melting more ice. This is a reinforcing (positive) feedback: a change produces effects that amplify the original change. Not every feedback works this way. Warmer air also radiates more energy back to space, a balancing (negative) feedback that tends to limit warming. Whether a system drifts or stabilises depends on the relative strength of its reinforcing and balancing loops, which is why understanding feedbacks is central to predicting how the climate responds to a disturbance.',
+    qs: [
+      { q: 'Why does melting ice tend to cause further melting?', o: ['Ice reflects more heat as it melts', 'Exposed dark water absorbs more sunlight, adding warmth', 'Melting releases cold air', 'Snow falls more heavily'], a: 1, why: 'Open ocean absorbs more energy than reflective ice.', t: 'detail' },
+      { q: 'Which is an example of a balancing feedback in the passage?', o: ['More open water absorbing more sunlight', 'Warmer air radiating more energy to space', 'Ice melting because of warming', 'Snow reflecting sunlight'], a: 1, why: 'Increased radiation to space counteracts warming.', t: 'concept' },
+      { q: 'The author’s main point is that:', o: ['The Arctic will melt completely', 'Predicting a system’s response requires weighing its reinforcing and balancing feedbacks', 'Negative feedbacks are harmful', 'Sea ice is unimportant'], a: 1, why: 'The last sentence states the importance of the relative strength of feedback loops.', t: 'main idea' },
+    ],
+    summary: { o: ['Melting ice exposes absorbent water and amplifies warming, but balancing feedbacks also operate; their relative strength determines how the climate responds.', 'Snow is white.', 'Warmer air always stops warming.', 'Ice will disappear within a decade.'], a: 0, why: 'Only the first captures both kinds of feedback and the conclusion.' },
+  },
+  {
+    id: 'p-survivor', title: 'The missing aircraft', level: 2,
+    text: 'During the Second World War, analysts studied bombers returning from missions and recorded where they had been hit. The damage clustered on the wings and fuselage, so it seemed sensible to add armour there. The statistician Abraham Wald pointed out a problem: the sample contained only aircraft that had survived. Planes hit in other places — such as the engines — were missing precisely because those hits had brought them down. The areas with few bullet holes on returning planes were therefore the most vulnerable, and that was where armour was needed. The story is often told to illustrate survivorship bias: conclusions drawn only from cases that passed through a filter can be badly misleading.',
+    qs: [
+      { q: 'Why were the returning planes an unreliable guide to where armour was needed?', o: ['They were the newest planes', 'They had survived, so hits that downed planes were missing from the data', 'They were hit only on the wings', 'Analysts counted the holes incorrectly'], a: 1, why: 'Only survivors were observed.', t: 'detail' },
+      { q: 'Where did the reasoning suggest armour should go?', o: ['Where returning planes had the most holes', 'Where returning planes had the fewest holes', 'Only on the wings', 'Nowhere'], a: 1, why: 'Hits in those areas were fatal, so those planes did not return.', t: 'inference' },
+      { q: 'Which situation shows the same bias?', o: ['Studying only successful start-ups to learn what makes start-ups succeed', 'Running a randomised trial', 'Measuring everyone in a population', 'Comparing two random groups'], a: 0, why: 'Failed start-ups are filtered out of the sample.', t: 'application' },
+    ],
+    summary: { o: ['Damage on surviving bombers pointed away from the truly vulnerable areas, illustrating how studying only survivors misleads.', 'Bombers were hit mostly on the wings.', 'Abraham Wald designed aircraft.', 'Armour makes planes heavier.'], a: 0, why: 'The first states the inference error and the general lesson.' },
+  },
+  {
+    id: 'p-reliability', title: 'Measuring twice', level: 4,
+    text: 'A measurement can be reliable without being valid. A bathroom scale that always reads two kilograms too high is reliable — it gives consistent results — but it is not valid, because it does not measure true weight. Conversely, a measure that fluctuates widely from one occasion to the next cannot be valid, since a large part of each reading is noise. In psychology, reliability is often estimated by giving the same test twice or by checking whether different items in a test agree with one another. Low reliability has a subtle consequence: it weakens observed correlations. If two tests each contain a lot of noise, their scores will correlate less than the underlying abilities they measure, so a weak observed relationship may conceal a strong real one.',
+    qs: [
+      { q: 'The miscalibrated bathroom scale is:', o: ['Valid but unreliable', 'Reliable but not valid', 'Neither reliable nor valid', 'Both reliable and valid'], a: 1, why: 'It is consistent (reliable) but wrong (not valid).', t: 'concept' },
+      { q: 'Why can a highly unreliable measure not be valid?', o: ['Because it is too expensive', 'Because much of each reading is random noise rather than the quantity of interest', 'Because it is always biased upwards', 'Because it is used only once'], a: 1, why: 'Large fluctuation means readings are dominated by noise.', t: 'reasoning' },
+      { q: 'What does the passage say about low reliability and correlations?', o: ['It makes correlations stronger', 'It weakens observed correlations, possibly hiding a strong true relationship', 'It has no effect on correlations', 'It reverses the sign of correlations'], a: 1, why: 'Noise attenuates correlations.', t: 'detail' },
+    ],
+    summary: { o: ['Consistency (reliability) differs from accuracy (validity); unreliable measures cannot be valid and they weaken observed correlations.', 'Bathroom scales are inaccurate.', 'Psychological tests are always reliable.', 'Correlation implies causation.'], a: 0, why: 'The first covers the distinction and the key consequence.' },
+  },
+  {
+    id: 'p-overfit', title: 'When a model learns too much', level: 4,
+    text: 'A model that predicts house prices can be made to fit past sales perfectly by giving it enough adjustable parameters. Yet such a model often predicts new sales worse than a simpler one. The reason is that past data contain both signal — real relationships, such as size raising price — and noise, such as one buyer who happened to overpay. A very flexible model memorises the noise along with the signal. This problem, called overfitting, is usually detected by testing the model on data it was not trained on. The broader lesson applies to human reasoning too: an explanation that accounts for every past detail is not necessarily better than a simpler one that captures the main pattern, because the details may be accidents that will not recur.',
+    qs: [
+      { q: 'Why does a perfectly fitting model often predict new data poorly?', o: ['It has too few parameters', 'It has learned the noise in the past data as if it were real', 'New data are always wrong', 'Simple models cannot be tested'], a: 1, why: 'Flexible models memorise noise along with signal.', t: 'reasoning' },
+      { q: 'How is overfitting usually detected?', o: ['By adding more parameters', 'By testing the model on data it was not trained on', 'By asking experts', 'By fitting the past data more closely'], a: 1, why: 'Held-out testing reveals poor generalisation.', t: 'detail' },
+      { q: 'What lesson does the author draw for human reasoning?', o: ['Always prefer the most detailed explanation', 'An explanation fitting every past detail may be worse than a simpler one capturing the main pattern', 'Never use models', 'Past data are useless'], a: 1, why: 'Stated in the final sentence.', t: 'main idea' },
+    ],
+    summary: { o: ['Models (and explanations) that fit past data perfectly can mistake noise for signal and generalise poorly; testing on new data reveals this.', 'House prices depend on size.', 'More parameters always improve prediction.', 'Buyers sometimes overpay.'], a: 0, why: 'The first states the mechanism, the test and the lesson.' },
+  },
 ];
 
 /** Implied meaning (pragmatic inference). */

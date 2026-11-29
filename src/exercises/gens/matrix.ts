@@ -121,7 +121,58 @@ export function drawPanel(p: Panel, palette: ShapeKind[], frames: ShapeKind[] | 
 }
 
 export function genMatrix(rng: RNG, level: number): ChoiceItem {
+  if (level >= 30 && rng.child('fam').bool(0.35)) return retry(rng, (r) => buildLineMatrix(r, level), 200);
   return retry(rng, (r) => buildMatrix(r, level), 200);
+}
+
+/* ───────── Line-logic matrices: panel 3 = f(panel 1, panel 2) on sets of strokes ───────── */
+const STROKES: [number, number, number, number][] = [
+  [20, 20, 80, 20], [80, 20, 80, 80], [80, 80, 20, 80], [20, 80, 20, 20], // square edges
+  [20, 20, 80, 80], [80, 20, 20, 80], // diagonals
+  [50, 14, 50, 86], [14, 50, 86, 50], // mid lines
+];
+type LOp = { id: string; f: (a: number, b: number) => number; text: string };
+const LOPS: LOp[] = [
+  { id: 'or', f: (a, b) => a | b, text: 'the third panel contains every line that appears in either of the first two (overlay)' },
+  { id: 'xor', f: (a, b) => a ^ b, text: 'the third panel contains the lines that appear in exactly one of the first two (lines appearing in both cancel out)' },
+  { id: 'and', f: (a, b) => a & b, text: 'the third panel keeps only the lines common to both of the first two' },
+  { id: 'sub', f: (a, b) => a & ~b & 255, text: 'the third panel is the first minus any lines present in the second' },
+];
+const linePanel = (m: number, ox = 0, oy = 0) => `<g transform="translate(${ox} ${oy})">${STROKES.map((s, i) => (m >> i) & 1 ? `<line x1="${s[0]}" y1="${s[1]}" x2="${s[2]}" y2="${s[3]}" stroke="currentColor" stroke-width="4" stroke-linecap="round"/>` : '').join('')}<circle cx="50" cy="50" r="3" fill="currentColor" fill-opacity=".35"/></g>`;
+function buildLineMatrix(rng: RNG, level: number): ChoiceItem {
+  const pool = level < 50 ? LOPS.slice(0, 2) : LOPS;
+  const op = rng.pick(pool);
+  const byCol = level >= 45 && rng.bool(0.4);
+  const g: number[][] = [[], [], []];
+  for (let r = 0; r < 3; r++) { const a = rng.int(1, 254), b = rng.int(1, 254); g[r] = [a, b, op.f(a, b)]; }
+  const cell = (r: number, c: number) => (byCol ? g[c][r] : g[r][c]);
+  // all cells non-empty and distinct enough
+  for (let r = 0; r < 3; r++) for (let c = 0; c < 3; c++) assert(cell(r, c) !== 0, 'empty');
+  assert(new Set([0, 1, 2].flatMap((r) => [0, 1, 2].map((c) => cell(r, c)))).size >= 8, 'repeats');
+  // ambiguity: every op (in either direction) consistent with the two complete lines must predict the same answer
+  const preds = new Set<number>();
+  for (const dir of [false, true]) {
+    const at = (r: number, c: number) => (dir ? cell(c, r) : cell(r, c));
+    for (const o of LOPS) if ([0, 1].every((i) => o.f(at(i, 0), at(i, 1)) === at(i, 2))) preds.add(o.f(at(2, 0), at(2, 1)));
+  }
+  const ans = cell(2, 2);
+  assert(preds.size === 1 && preds.has(ans), 'ambiguous line matrix');
+  const flip = (m: number, k: number) => m ^ (1 << k);
+  const cands: number[] = LOPS.filter((o) => o !== op).map((o) => o.f(cell(2, 0), cell(2, 1)));
+  for (let k = 0; k < 8; k++) cands.push(flip(ans, k));
+  const { choices, answer } = choiceSet(rng, ans, rng.shuffle(cands.filter((x) => x !== 0)), level < 40 ? 6 : 8, String);
+  let gsvg = '';
+  for (let r = 0; r < 3; r++) for (let c = 0; c < 3; c++) {
+    const x = c * 106, y = r * 106;
+    gsvg += `<rect x="${x + 1}" y="${y + 1}" width="102" height="102" rx="12" class="cellbg"/>`;
+    gsvg += r === 2 && c === 2 ? `<text x="${x + 52}" y="${y + 66}" text-anchor="middle" font-size="40" class="qmark">?</text>` : linePanel(cell(r, c), x + 2, y + 2);
+  }
+  return {
+    kind: 'choice', layout: 'grid', key: 'lm:' + op.id + byCol + [0, 1, 2].map((r) => g[r].join('.')).join('|'), family: 'matrix-lines-' + op.id, level,
+    prompt: 'Which panel completes the matrix?', stimulus: svgWrap(gsvg, 318, 318, 'fig matrix'),
+    choices: choices.map((m) => svgWrap(linePanel(m), 100, 100, 'fig opt')), answer, estSeconds: 70,
+    explain: { steps: [`Compare the panels line by line ${byCol ? 'down each column' : 'across each row'}.`, `In each ${byCol ? 'column' : 'row'}, ${op.text}.`, 'Apply the same operation to the first two panels of the last ' + (byCol ? 'column' : 'row') + '.'], principle: 'Treat each figure as a set of parts and test set operations (union, exclusive-or, intersection, difference). Working element by element prevents being misled by overall appearance.' },
+  };
 }
 
 function buildMatrix(rng: RNG, level: number): ChoiceItem {
