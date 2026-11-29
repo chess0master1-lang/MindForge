@@ -10,7 +10,7 @@ export function haptic(kind: 'light' | 'success' | 'error' = 'light') {
     if (isIOS) {
       if (!iosSwitch) {
         const label = document.createElement('label'); label.style.cssText = 'position:fixed;left:-9999px;top:0;opacity:0;pointer-events:none';
-        iosSwitch = document.createElement('input'); iosSwitch.type = 'checkbox'; iosSwitch.setAttribute('switch', ''); label.appendChild(iosSwitch); document.body.appendChild(label);
+        iosSwitch = document.createElement('input'); iosSwitch.type = 'checkbox'; iosSwitch.setAttribute('switch', ''); iosSwitch.setAttribute('aria-label', 'Haptic feedback helper'); iosSwitch.tabIndex = -1; label.setAttribute('aria-hidden', 'true'); label.appendChild(iosSwitch); document.body.appendChild(label);
         (label as any)._l = label;
       }
       iosSwitch.parentElement!.click();
