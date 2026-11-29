@@ -36,8 +36,8 @@ export function genAssocChain(rng: RNG, level: number): OpenItem {
   return open('chain', level, `Connect <b>${a}</b> to <b>${b}</b> through a chain of associations (each step a clear link). Then find a second, completely different chain.`, ['Each link is a genuine association', 'The two chains use different kinds of links', 'Chains are short but not trivial', 'At least one surprising link'], 150, 2);
 }
 export function genRAT(rng: RNG, level: number): TextItem {
-  const [a, b, c, ans] = rng.pick(RAT);
-  return { kind: 'text', key: 'rat:' + ans + a, family: 'rat', level, prompt: `Find one word that forms a common compound or phrase with each of: <b>${a}</b> · <b>${b}</b> · <b>${c}</b>`, accept: [ans], placeholder: 'One word', estSeconds: 40, timeLimit: 90,
+  const m = /\|card=([^/|]+)/.exec(rng.seed); const [a, b, c, ans] = (m && RAT[+decodeURIComponent(m[1])]) || rng.pick(RAT);
+  return { kind: 'text', key: 'rat:' + ans + a, family: 'card:' + RAT.findIndex((x) => x[3] === ans && x[0] === a), level, prompt: `Find one word that forms a common compound or phrase with each of: <b>${a}</b> · <b>${b}</b> · <b>${c}</b>`, accept: [ans], placeholder: 'One word', estSeconds: 40, timeLimit: 90,
     explain: { steps: [`Answer: ${ans} (${[a, b, c].join(', ')}).`], principle: 'Remote-associate problems tap convergent thinking: searching widely through associations, then converging on one answer that fits all cues.' } };
 }
 

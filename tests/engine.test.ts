@@ -137,3 +137,19 @@ describe('progress merging (sync & import)', () => {
     expect(totals(m).minutes).toBeCloseTo(15);
   });
 });
+
+describe('per-card spaced repetition for bank exercises', () => {
+  it('a missed card is regenerated exactly (with fresh options) when reviewed', () => {
+    for (const [ex, fam] of [['vocab', 'card:candid'], ['knowledge', 'card:3'], ['scilit', 'card:5'], ['wordrel', 'card:a:abundant'], ['rat', 'card:2']] as const) {
+      const { item } = makeItem(EX[ex], 30, 'rev-x', new Set(), fam);
+      expect(item.family, ex).toBe(fam);
+    }
+  });
+  it('a wrong answer on a card schedules that card in the mistake database', () => {
+    replaceProfile(emptyProfile());
+    const { item } = makeItem(EX.vocab, 10, 's1', new Set());
+    recordResult({ exId: 'vocab', cat: 'verbal', scoring: 'accuracy', key: item.key, family: item.family, level: 10, res: { score: 0, correct: false, rtMs: 3000 }, mode: 'adaptive', seed: 's1' });
+    const m = Object.values(getProfile().mistakes)[0];
+    expect(m.f).toBe(item.family); expect(m.f.startsWith('card:')).toBe(true);
+  });
+});

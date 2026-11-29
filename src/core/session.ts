@@ -9,13 +9,14 @@ export type Mode = 'adaptive' | 'fixed' | 'timed' | 'untimed' | 'review' | 'rout
 /** Generate an item, avoiding recently seen instances (duplicate detection) and validating basic integrity. */
 export function makeItem(def: ExerciseDef, level: number, seed: string, seen: Set<string>, wantFamily?: string): { item: Item; seed: string } {
   let fallback: { item: Item; seed: string } | null = null;
+  const cardId = wantFamily?.startsWith('card:') ? wantFamily.slice(5) : null;
   for (let i = 0; i < (wantFamily ? 30 : 10); i++) {
-    const s = seed + (i ? ':' + i : '');
+    const s = seed + (i ? ':' + i : '') + (cardId ? '|card=' + encodeURIComponent(cardId) : '');
     let item: Item;
     try { item = def.generate(new RNG(s), level); } catch { continue; }
     if (!validate(item)) continue;
     if (!fallback) fallback = { item, seed: s };
-    if (seen.has(item.key)) continue;
+    if (seen.has(item.key) && !cardId) continue;
     if (wantFamily && item.family !== wantFamily) { continue; }
     return { item, seed: s };
   }

@@ -5,22 +5,25 @@ import { VOCAB, SYNONYMS, ANTONYMS, ANALOGY_RELATIONS, CATEGORIES } from '../../
 import { PASSAGES, IMPLIED, CONTEXT, SCIENCE, FACTS, type Q } from '../../content/texts';
 
 const tierFor = (level: number) => Math.min(5, 1 + Math.floor(level / 18));
+/** Spaced repetition of individual cards: a seed may carry |card=<id> to regenerate that exact card (with fresh options). */
+export const forcedCard = (r: RNG) => { const m = /\|card=([^/|]+)/.exec(r.seed); return m ? decodeURIComponent(m[1]) : null; };
+const card = (id: string) => 'card:' + id;
 
 export function genVocabulary(rng: RNG, level: number): ChoiceItem {
   return retry(rng, (r) => {
     const tier = tierFor(level);
     const pool = VOCAB.filter((v) => Math.abs(v[3] - tier) <= 1);
-    const w = r.pick(pool);
+    const fc = forcedCard(r); const w = (fc && VOCAB.find((v) => v[0] === fc)) || r.pick(pool);
     const reverse = level > 25 && r.bool(0.4);
     const same = VOCAB.filter((v) => v[1] === w[1] && v[0] !== w[0]);
     const ds = r.shuffle(same).slice(0, 8);
     if (!reverse) {
       const { choices, answer } = choiceSet(r, w[2], ds.map((d) => d[2]), level < 15 ? 4 : 5);
-      return { kind: 'choice', key: 'vo:' + w[0], family: 'vocab-def-t' + w[3], level, prompt: `What does <b>${w[0]}</b> mean?`, choices: choices.map(cap), answer, estSeconds: 12,
+      return { kind: 'choice', key: 'vo:' + w[0], family: card(w[0]), level, prompt: `What does <b>${w[0]}</b> mean?`, choices: choices.map(cap), answer, estSeconds: 12,
         explain: { steps: [`<b>${w[0]}</b> (${w[1]}): ${w[2]}.`], principle: 'Vocabulary grows fastest through retrieval (testing yourself) spread over time, and through meeting words in varied contexts.' } };
     }
     const { choices, answer } = choiceSet(r, w[0], ds.map((d) => d[0]), 5);
-    return { kind: 'choice', key: 'vr:' + w[0], family: 'vocab-word-t' + w[3], level, prompt: `Which word means: “${w[2]}”?`, choices, answer, estSeconds: 15,
+    return { kind: 'choice', key: 'vr:' + w[0], family: card(w[0]), level, prompt: `Which word means: “${w[2]}”?`, choices, answer, estSeconds: 15,
       explain: { steps: [`<b>${w[0]}</b>: ${w[2]}.`], principle: 'Producing a word from its meaning (recall) is harder — and better for memory — than recognising its meaning.' } };
   });
 }
@@ -29,14 +32,15 @@ export function genAcademicVocab(rng: RNG, level: number): ChoiceItem { return g
 
 export function genWordRelations(rng: RNG, level: number): ChoiceItem {
   return retry(rng, (r) => {
-    const syn = r.bool();
+    const fc = forcedCard(r);
+    const syn = fc ? fc.startsWith('s:') : r.bool();
     const bank = syn ? SYNONYMS : ANTONYMS;
-    const [a, b] = r.pick(bank);
+    const [a, b] = (fc && bank.find((x) => x[0] === fc.slice(2))) || r.pick(bank);
     const other = syn ? ANTONYMS.filter((p) => p[0] === a).map((p) => p[1]) : SYNONYMS.filter((p) => p[0] === a).map((p) => p[1]);
     const randomWords = r.shuffle([...SYNONYMS, ...ANTONYMS].map((p) => p[1]).filter((x) => x !== b && !other.includes(x)));
     const ds = [...other, ...randomWords];
     const { choices, answer } = choiceSet(r, b, ds, 4);
-    return { kind: 'choice', key: 'wr:' + a + syn, family: syn ? 'synonym' : 'antonym', level, prompt: `Choose the word most nearly <b>${syn ? 'SIMILAR' : 'OPPOSITE'}</b> in meaning to <b>${a}</b>.`, choices, answer, estSeconds: 12,
+    return { kind: 'choice', key: 'wr:' + a + syn, family: card((syn ? 's:' : 'a:') + a), level, prompt: `Choose the word most nearly <b>${syn ? 'SIMILAR' : 'OPPOSITE'}</b> in meaning to <b>${a}</b>.`, choices, answer, estSeconds: 12,
       explain: { steps: [`${a} — ${b}: ${syn ? 'synonyms' : 'antonyms'}.`, other.length ? `Trap: “${other[0]}” is the ${syn ? 'opposite' : 'synonym'}, a common error when reading quickly.` : ''].filter(Boolean), principle: 'Precise vocabulary distinguishes near-synonyms; read the instruction (similar vs opposite) carefully.' } };
   });
 }
@@ -94,21 +98,21 @@ export const genComplexText = (rng: RNG, level: number) => passageItem(rng, leve
 export const genSummarize = (rng: RNG, level: number) => passageItem(rng, level, 'summary');
 
 export function genImplied(rng: RNG, level: number): ChoiceItem {
-  const q = rng.pick(IMPLIED); const idx = rng.shuffle(range(q.o.length));
-  return { kind: 'choice', key: 'im:' + q.q, family: 'implied', level, prompt: 'What is most likely meant or implied?', stimulus: `<blockquote>${q.q}</blockquote>`, choices: idx.map((i) => q.o[i]), answer: idx.indexOf(q.a), estSeconds: 20,
+  const fc = forcedCard(rng); const q = (fc && IMPLIED[+fc]) || rng.pick(IMPLIED); const idx = rng.shuffle(range(q.o.length));
+  return { kind: 'choice', key: 'im:' + q.q, family: card(String(IMPLIED.indexOf(q))), level, prompt: 'What is most likely meant or implied?', stimulus: `<blockquote>${q.q}</blockquote>`, choices: idx.map((i) => q.o[i]), answer: idx.indexOf(q.a), estSeconds: 20,
     explain: { steps: [q.why], principle: 'Pragmatic inference: speakers communicate more than they literally say, relying on shared assumptions about relevance and informativeness.' } };
 }
 
 export function genContext(rng: RNG, level: number): ChoiceItem {
-  const [s, ans, ds] = rng.pick(CONTEXT);
+  const fc = forcedCard(rng); const [s, ans, ds] = (fc && CONTEXT[+fc]) || rng.pick(CONTEXT);
   const { choices, answer } = choiceSet(rng, ans, ds, 4);
-  return { kind: 'choice', key: 'cx:' + s, family: 'context', level, prompt: 'The bold word is invented. What does it most likely mean?', stimulus: `<blockquote>${s}</blockquote>`, choices, answer, estSeconds: 15,
+  return { kind: 'choice', key: 'cx:' + s, family: card(String(CONTEXT.findIndex((c) => c[0] === s))), level, prompt: 'The bold word is invented. What does it most likely mean?', stimulus: `<blockquote>${s}</blockquote>`, choices, answer, estSeconds: 15,
     explain: { steps: ['Look for clues: contrasts (“unlike”), causes and effects (“so … that”), and restatements.', `Here the context indicates “${ans}”.`], principle: 'Most vocabulary is learned from context; actively using contextual clues accelerates word learning.' } };
 }
 
 export function genScienceLit(rng: RNG, level: number): ChoiceItem {
-  const q = rng.pick(SCIENCE); const idx = rng.shuffle(range(q.o.length));
-  return { kind: 'choice', key: 'sl:' + q.q, family: 'scilit', level, prompt: q.q, choices: idx.map((i) => q.o[i]), answer: idx.indexOf(q.a), estSeconds: 20,
+  const fc = forcedCard(rng); const q = (fc && SCIENCE[+fc]) || rng.pick(SCIENCE); const idx = rng.shuffle(range(q.o.length));
+  return { kind: 'choice', key: 'sl:' + q.q, family: card(String(SCIENCE.indexOf(q))), level, prompt: q.q, choices: idx.map((i) => q.o[i]), answer: idx.indexOf(q.a), estSeconds: 20,
     explain: { steps: [q.why], principle: 'Scientific literacy combines core concepts with an understanding of how evidence is produced and evaluated.' } };
 }
 
@@ -142,8 +146,8 @@ export function genVerbalDeduction(rng: RNG, level: number): ChoiceItem {
 }
 
 export function genKnowledge(rng: RNG, level: number): TextItem {
-  const [q, a] = rng.pick(FACTS);
-  return { kind: 'text', key: 'kn:' + q, family: 'knowledge', level, prompt: q, accept: [a.toLowerCase(), a.toLowerCase().replace(/s$/, '')], placeholder: 'Type your answer', estSeconds: 15,
+  const fc = forcedCard(rng); const [q, a] = (fc && FACTS[+fc]) || rng.pick(FACTS);
+  return { kind: 'text', key: 'kn:' + q, family: card(String(FACTS.findIndex((f) => f[0] === q))), level, prompt: q, accept: [a.toLowerCase(), a.toLowerCase().replace(/s$/, '')], placeholder: 'Type your answer', estSeconds: 15,
     explain: { steps: [`Answer: ${a}.`], principle: 'Retrieval practice — actively recalling rather than rereading — is one of the best-supported learning techniques.' } };
 }
 
