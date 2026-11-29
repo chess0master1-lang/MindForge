@@ -97,7 +97,7 @@ export function Today() {
 
       {favs.length > 0 && <div class="section"><h2>Favourites</h2><div class="hscroll">{favs.map((id) => <ExCard id={id} onOpen={() => openExercise(id)} />)}</div></div>}
       {recent.length > 0 && <div class="section"><h2>Recently practised</h2><div class="hscroll">{recent.map((id) => <ExCard id={id} onOpen={() => openExercise(id)} />)}</div></div>}
-      <div class="section"><h2>Recommended for you</h2><div class="hscroll">{recs.map((id) => <ExCard id={id} onOpen={() => openExercise(id)} />)}</div></div>
+      {recs.length > 0 && <div class="section"><h2>Recommended for you</h2><div class="hscroll">{recs.map((id) => <ExCard id={id} onOpen={() => openExercise(id)} />)}</div></div>}
       <p class="note" style={{ textAlign: 'center', margin: '28px 0 8px' }}>Today includes {cats.filter((c) => c !== 'review').map((c) => CAT[c as CategoryId].short.toLowerCase()).join(', ')}{cats.includes('review') ? ', and a review of past mistakes' : ''}. Allocation favours skills with the best evidence and your weakest areas.</p>
       <div style={{ display: 'none' }}><CatBadge c="fluid" /></div>
     </div>

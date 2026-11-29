@@ -1,5 +1,6 @@
 import { useEffect, useState, useRef } from 'preact/hooks';
 import type { ComponentChildren } from 'preact';
+import { createPortal } from 'preact/compat';
 import { getProfile, subscribe, type Profile } from '../core/profile';
 import { CAT } from '../exercises/categories';
 import type { CategoryId, Evidence } from '../core/types';
@@ -34,7 +35,7 @@ export function Sheet({ onClose, children, label }: { onClose: () => void; child
   useEffect(() => { const k = (e: KeyboardEvent) => e.key === 'Escape' && onClose(); addEventListener('keydown', k); document.body.style.overflow = 'hidden'; return () => { removeEventListener('keydown', k); document.body.style.overflow = ''; }; }, []);
   // swipe down to dismiss
   const start = useRef<number | null>(null); const ref = useRef<HTMLDivElement>(null);
-  return (
+  return createPortal(
     <div class="scrim" onClick={(e) => e.target === e.currentTarget && onClose()}>
       <div class="sheet" role="dialog" aria-modal="true" aria-label={label} ref={ref}
         onTouchStart={(e) => { if ((ref.current?.scrollTop || 0) <= 0) start.current = e.touches[0].clientY; }}
@@ -43,7 +44,8 @@ export function Sheet({ onClose, children, label }: { onClose: () => void; child
         <div class="grab" />
         {children}
       </div>
-    </div>
+    </div>,
+    document.body,
   );
 }
 

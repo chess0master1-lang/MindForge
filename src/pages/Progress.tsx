@@ -16,21 +16,21 @@ function Radar({ values, base }: { values: Partial<Record<CategoryId, number>>; 
   const pt = (i: number, v: number) => { const a = -Math.PI / 2 + (i * 2 * Math.PI) / N; return [cx + (R * v * Math.cos(a)) / max, cy + (R * v * Math.sin(a)) / max]; };
   const poly = (vals: Partial<Record<CategoryId, number>>) => cats.map((c, i) => pt(i, vals[c] || 0).map((x) => x.toFixed(1)).join(',')).join(' ');
   return (
-    <svg class="radar" viewBox="0 0 260 240" role="img" aria-label="Domain profile radar chart">
+    <svg class="radar" viewBox="-34 -4 328 252" role="img" aria-label="Domain profile radar chart">
       {[0.25, 0.5, 0.75, 1].map((f) => <polygon class="web" points={cats.map((_, i) => pt(i, max * f).join(',')).join(' ')} />)}
       {cats.map((_, i) => { const [x, y] = pt(i, max); return <line class="web" x1={cx} y1={cy} x2={x} y2={y} />; })}
-      {base && <polygon class="base" points={poly(base)} />}
+      {base && cats.map((c, i) => { const n = cats[(i + 1) % N]; if (base[c] === undefined || base[n] === undefined) return null; const [x1, y1] = pt(i, base[c]!), [x2, y2] = pt((i + 1) % N, base[n]!); return <line class="base" x1={x1} y1={y1} x2={x2} y2={y2} />; })}
       <polygon class="area" points={poly(values)} />
       {cats.map((c, i) => values[c] ? (() => { const [x, y] = pt(i, values[c]!); return <circle class="pt" cx={x} cy={y} r="3" />; })() : null)}
       {cats.map((c, i) => { const [x, y] = pt(i, max * 1.17); return <text x={x} y={y + 4} text-anchor={Math.abs(x - cx) < 10 ? 'middle' : x > cx ? 'start' : 'end'}>{CAT[c].short}</text>; })}
     </svg>
   );
 }
-function LineChart({ series, labels, fmt, height = 150, two }: { series: (number | null)[]; labels: string[]; fmt: (v: number) => string; height?: number; two?: (number | null)[] }) {
+function LineChart({ series, labels, fmt, height = 150, two, min, max }: { series: (number | null)[]; labels: string[]; fmt: (v: number) => string; height?: number; two?: (number | null)[]; min?: number; max?: number }) {
   const W = 320, H = height, pad = 26;
   const vals = [...series, ...(two || [])].filter((v): v is number => v !== null);
   if (vals.length < 2) return <p class="empty">Not enough data yet — keep training.</p>;
-  const lo = Math.min(...vals), hi = Math.max(...vals); const span = hi - lo || 1;
+  const lo = Math.min(min ?? Infinity, ...vals), hi = Math.max(max ?? -Infinity, ...vals); const span = hi - lo || 1;
   const x = (i: number) => pad + (i * (W - pad - 8)) / Math.max(1, series.length - 1);
   const y = (v: number) => H - 20 - ((v - lo) / span) * (H - 40);
   const path = (s: (number | null)[]) => { let d = ''; s.forEach((v, i) => { if (v === null) return; d += (d ? 'L' : 'M') + x(i).toFixed(1) + ',' + y(v).toFixed(1); }); return d; };
@@ -97,9 +97,9 @@ export function Progress() {
       <div class="section"><h2>Trends</h2>
         <div class="chips" style={{ marginBottom: '8px' }}><button class="fchip" aria-pressed={cat === 'all'} onClick={() => setCat('all')}>All domains</button>{CATEGORIES.filter((x) => x.scored).map((cc) => <button class="fchip cat" style={catStyle(cc.id)} aria-pressed={cat === cc.id} onClick={() => setCat(cc.id)}>{cc.short}</button>)}</div>
         <div class="grid g3">
-          <div class="card"><div class="hd"><h3>Difficulty of solved items</h3></div><LineChart series={tr.map((w) => w.lvl)} labels={labels} fmt={(v) => v.toFixed(0)} /><p class="note">Average level of correctly solved items per week. Rising = demonstrated competence at harder problems.</p></div>
-          <div class="card"><div class="hd"><h3>Accuracy</h3></div><LineChart series={tr.map((w) => (w.acc === null ? null : w.acc * 100))} labels={labels} fmt={(v) => v.toFixed(0) + '%'} /><p class="note">Adaptive difficulty targets ≈80%; steady accuracy while levels rise is the goal.</p></div>
-          <div class="card"><div class="hd"><h3>Response time</h3></div><LineChart series={tr.map((w) => w.rt)} labels={labels} fmt={(v) => v.toFixed(0) + 's'} /><p class="note">Median time on correct reasoning items. Harder items take longer, so read alongside difficulty.</p></div>
+          <div class="card"><div class="hd"><h3>Difficulty of solved items</h3></div><LineChart series={tr.map((w) => w.lvl)} labels={labels} fmt={(v) => v.toFixed(0)} min={0} /><p class="note">Average level of correctly solved items per week. Rising = demonstrated competence at harder problems.</p></div>
+          <div class="card"><div class="hd"><h3>Accuracy</h3></div><LineChart series={tr.map((w) => (w.acc === null ? null : w.acc * 100))} labels={labels} fmt={(v) => v.toFixed(0) + '%'} min={50} max={100} /><p class="note">Adaptive difficulty targets ≈80%; steady accuracy while levels rise is the goal.</p></div>
+          <div class="card"><div class="hd"><h3>Response time</h3></div><LineChart series={tr.map((w) => w.rt)} labels={labels} fmt={(v) => v.toFixed(0) + 's'} min={0} /><p class="note">Median time on correct reasoning items. Harder items take longer, so read alongside difficulty.</p></div>
         </div>
       </div>
 

@@ -111,6 +111,13 @@ export function recommended(p: Profile, n = 8) {
   const unexplored = SCORED.filter((c) => lv[c] === undefined);
   for (const c of [...unexplored, ...weak]) { const e = untried.find((x) => x.category === c && !out.includes(x.id)); if (e) out.push(e.id); if (out.length >= n) break; }
   for (const e of untried) { if (out.length >= n) break; if (!out.includes(e.id)) out.push(e.id); }
+  // everything tried: recommend exercises from weak domains that have gone longest without practice
+  if (out.length < n) {
+    const rank = (c: string) => { const i = weak.indexOf(c); return i < 0 ? 99 : i; };
+    const tried = EXERCISES.filter((e) => p.ex[e.id] && e.scoring !== 'open' && !out.includes(e.id))
+      .sort((a, b) => rank(a.category) - rank(b.category) || (p.recent[a.id] || 0) - (p.recent[b.id] || 0));
+    for (const e of tried) { if (out.length >= n) break; if (rank(e.category) < 4 || out.length < n / 2) out.push(e.id); }
+  }
   return out.slice(0, n);
 }
 export function levelsFor(p: Profile) { return EXERCISES.map((e) => ({ id: e.id, l: p.ex[e.id] ? levelOf(p, e.id, e.scoring) : null, best: p.ex[e.id]?.best || 0, n: p.ex[e.id]?.n || 0 })); }

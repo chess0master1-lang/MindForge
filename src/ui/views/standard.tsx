@@ -62,7 +62,7 @@ export function NumericView({ item, onAnswer, answered }: ViewProps<NumericItem>
   const ref = useRef<HTMLInputElement>(null);
   useEffect(() => { setTimeout(() => ref.current?.focus({ preventScroll: true }), 60); }, [item]);
   const submit = () => { const n = parseNum(v); if (n === null) return; setGiven(n); const tol = item.tolerance ?? 1e-9; onAnswer({ correct: Math.abs(n - item.answer) <= tol + 1e-9, response: n }); };
-  const fmt = (x: number) => (Number.isInteger(x) ? x.toLocaleString('en-US') : String(+x.toFixed(4)));
+  const fmt = (x: number) => (Number.isInteger(x) ? x.toLocaleString('en-US') : String(+x.toFixed(4))).replace(/^-/, '−');
   return (
     <div>
       <Stim item={item} />

@@ -146,6 +146,9 @@ export function Player({ driver, onExit }: { driver: Driver; onExit: () => void 
   );
 }
 
+/** Typographic minus signs for negative numbers in generated text. */
+export const typeset = (s: string) => s.replace(/(^|[\s(=,:;\[])-(?=\d)/g, '$1−');
+
 function Feedback({ item, res, scoring, onNext, onSimilar }: { item: Item; res: ItemResult & { a: Answer }; scoring: string; onNext: () => void; onSimilar: () => void }) {
   const ok = res.correct; const open = scoring === 'open';
   const ww = item.kind === 'choice' && !ok && typeof res.a.response === 'number' ? item.explain.whyWrong?.[res.a.response as number] : undefined;
@@ -161,10 +164,10 @@ function Feedback({ item, res, scoring, onNext, onSimilar }: { item: Item; res: 
       </div>
       {res.detail && Object.keys(res.detail).length > 0 && scoring === 'speed' && <p class="note">{Object.entries(res.detail).filter(([k]) => ['acc', 'medianRt', 'cost', 'trials'].includes(k) || k.endsWith('Hits') || k.endsWith('FA')).map(([k, v]) => `${({ acc: 'accuracy %', medianRt: 'median RT (ms)', cost: 'interference cost (ms)', trials: 'trials' } as Record<string, string>)[k] || k}: ${v}`).join(' · ')}</p>}
       {ww && <p class="ww"><b>Why your choice fails:</b> {ww}</p>}
-      {(!ok || item.kind !== 'custom' || open) && <ol>{item.explain.steps.map((s) => <li dangerouslySetInnerHTML={{ __html: s }} />)}</ol>}
+      {(!ok || item.kind !== 'custom' || open) && <ol>{item.explain.steps.map((s) => <li dangerouslySetInnerHTML={{ __html: typeset(s) }} />)}</ol>}
       <div class="principle"><b>Principle</b><span dangerouslySetInnerHTML={{ __html: item.explain.principle }} /></div>
       <div class="acts">
-        {!ok && !open && <button class="btn" onClick={onSimilar}>{Icon.refresh()}Try a similar problem</button>}
+        {!ok && !open && <button class="btn" onClick={onSimilar}>{Icon.refresh()}Similar problem</button>}
         <button class="btn primary" onClick={onNext} autoFocus>Continue {Icon.chev()}</button>
       </div>
     </div>
