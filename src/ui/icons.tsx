@@ -1,3 +1,4 @@
+import { BrandMark } from './crystal';
 import type { JSX } from 'preact';
 import type { CategoryId } from '../core/types';
 
@@ -59,12 +60,5 @@ export const CatIcon: Record<CategoryId, (p?: { size?: number }) => JSX.Element>
   creativity: (p) => <S {...p}><path d="M9 18h6M10 21h4" /><path d="M12 3a6 6 0 0 0-3.5 10.9c.6.5 1 1.2 1 2V16h5v-.1c0-.8.4-1.5 1-2A6 6 0 0 0 12 3z" /><path d="M12 7v3M10.5 8.5h3" /></S>,
 };
 
-/** Brand mark: an isometric cube on a deep indigo–violet tile — reasoning made solid. Matches the app icon. */
-let brandSeq = 0;
-export const Brand = (p: { size?: number; class?: string }) => { const id = 'bm' + (++brandSeq); return (
-  <svg viewBox="0 0 64 64" width={p.size || 32} height={p.size || 32} class={p.class} aria-hidden="true">
-    <defs><linearGradient id={id + "g"} x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#4f46e5" /><stop offset="1" stop-color="#7c3aed" /></linearGradient><radialGradient id={id + "r"} cx=".85" cy=".1" r=".8"><stop offset="0" stop-color="#c084fc" stop-opacity=".5" /><stop offset="1" stop-color="#c084fc" stop-opacity="0" /></radialGradient></defs>
-    <rect width="64" height="64" rx="14.4" fill={`url(#${id}g)`} /><rect width="64" height="64" rx="14.4" fill={`url(#${id}r)`} />
-    <g transform="translate(32 32.6)"><path d="M0-18L15.6-9 0 0-15.6-9z" fill="#fff" fill-opacity=".97" /><path d="M-15.6-9L0 0V18L-15.6 9z" fill="#fff" fill-opacity=".58" /><path d="M0 0L15.6-9V9L0 18z" fill="#fff" fill-opacity=".78" /><path d="M0-16.6L6.6-12.8 0-9-6.6-12.8z" fill="#6d5ce8" fill-opacity=".55" /></g>
-  </svg>
-); };
+/** Brand mark: the crystal on a night tile — matches the home-screen icon. */
+export const Brand = (p: { size?: number; class?: string }) => <BrandMark size={p.size} class={p.class} />;

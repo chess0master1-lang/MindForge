@@ -9,6 +9,7 @@ import { CAT } from '../exercises/categories';
 import { EX } from '../exercises/registry';
 import { totals, last, dayMinutes, strengths, recentExercises, recommended, benchmarkDue, mistakeStats } from '../core/analytics';
 import { ExCard, openExercise } from './Library';
+import { Crystal } from '../ui/crystal';
 import { canPrompt, promptInstall, isStandalone, isIOS, installDismissed, dismissInstall, onInstallChange } from '../ui/install';
 import type { CategoryId } from '../core/types';
 
@@ -72,10 +73,11 @@ export function Today() {
       )}
 
       <section class="hero" aria-label="Today’s training">
-        <div class="ringwrap"><Ring value={prog} size={60} stroke={6} label={done ? '✓' : Math.round(prog * 100) + '%'} /></div>
+        <Crystal class="crystal" size={300} sparkle={false} />
+        <div class="ringwrap"><Ring value={prog} size={74} stroke={5} label="" /><Crystal class="ringgem" size={50} halo={false} /></div>
         <div class="eyebrow">Today’s training</div>
         <h2>{done ? 'Routine complete' : prog > 0 ? 'Pick up where you left off' : 'Your daily cognitive workout'}</h2>
-        <div class="meta"><span class="row" style={{ gap: '6px' }}>{Icon.clock({ size: 16 })}{r.minutes} min</span><span>{r.blocks.length} blocks</span>{t.streak > 1 && <span class="row" style={{ gap: '6px' }}>{Icon.flame({ size: 16 })}{t.streak}-day streak</span>}</div>
+        <div class="meta"><span class="row" style={{ gap: '6px' }}>{Icon.clock({ size: 16 })}{r.minutes} min</span><span class="num">{done ? 'Complete' : Math.round(prog * 100) + '% done'}</span><span>{r.blocks.length} blocks</span>{t.streak > 1 && <span class="row" style={{ gap: '6px' }}>{Icon.flame({ size: 16 })}{t.streak}-day streak</span>}</div>
         <div class="chips">{r.blocks.map((b) => <span class={'chip cat' + (b.done ? ' done' : '')} style={b.cat === 'review' ? { '--h': '45' } as any : catStyle(b.cat as CategoryId)}><i />{b.cat === 'review' ? 'Review' : CAT[b.cat].short} · {fmtHalf(b.minutes)}′</span>)}</div>
         <div class="cta">
           <button class="btn start" onClick={start}>{Icon.play()}{done ? 'Train again' : prog > 0 ? 'Resume training' : 'Start training'}</button>

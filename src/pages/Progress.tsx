@@ -17,6 +17,7 @@ function Radar({ values, base }: { values: Partial<Record<CategoryId, number>>; 
   const poly = (vals: Partial<Record<CategoryId, number>>) => cats.map((c, i) => pt(i, vals[c] || 0).map((x) => x.toFixed(1)).join(',')).join(' ');
   return (
     <svg class="radar" viewBox="-34 -4 328 252" role="img" aria-label="Domain profile radar chart">
+      <defs><radialGradient id="radarGrad" cx=".5" cy=".5" r=".6"><stop offset="0" stop-color="#22d3ee" stop-opacity=".28" /><stop offset="1" stop-color="#8b5cf6" stop-opacity=".38" /></radialGradient></defs>
       {[0.25, 0.5, 0.75, 1].map((f) => <polygon class="web" points={cats.map((_, i) => pt(i, max * f).join(',')).join(' ')} />)}
       {cats.map((_, i) => { const [x, y] = pt(i, max); return <line class="web" x1={cx} y1={cy} x2={x} y2={y} />; })}
       {base && cats.map((c, i) => { const n = cats[(i + 1) % N]; if (base[c] === undefined || base[n] === undefined) return null; const [x1, y1] = pt(i, base[c]!), [x2, y2] = pt((i + 1) % N, base[n]!); return <line class="base" x1={x1} y1={y1} x2={x2} y2={y2} />; })}

@@ -1,5 +1,6 @@
 import { render } from 'preact';
 import './styles.css';
+import './theme.css';
 import { App } from './app';
 import { loadProfile } from './core/profile';
 import { initSync } from './core/sync';

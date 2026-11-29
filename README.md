@@ -15,7 +15,7 @@ and a research-informed daily routine.
   baseline, a consistency heatmap, difficulty/accuracy/response-time trends, performance on unfamiliar formats,
   the mistake database and 30-day benchmarks.
 - **Research** – what the evidence does and does not support, near versus far transfer, how time is allocated,
-  how difficulty adapts, item-quality guarantees, and a registry of 49 real sources with DOI links.
+  how difficulty adapts, item-quality guarantees, and a registry of 50 real sources with DOI links.
 
 ## Use it
 
@@ -55,3 +55,9 @@ merges instead of overwriting.
 - [docs/EVIDENCE.md](docs/EVIDENCE.md) — scientific evidence registry
 - [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) — technical architecture, generation and validation
 - [docs/STATUS.md](docs/STATUS.md) — implementation progress, test results and known limitations
+
+## Credits
+
+Typefaces: [Inter](https://github.com/rsms/inter) and [Bricolage Grotesque](https://github.com/ateliertriay/bricolage),
+both under the SIL Open Font License 1.1 (see [src/fonts/LICENSE.md](src/fonts/LICENSE.md)). The app icon is drawn
+by `scripts/make-icons.mjs` (no external assets).

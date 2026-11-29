@@ -22,7 +22,7 @@ export function ExCard({ id, onOpen }: { id: string; onOpen: () => void }) {
   return (
     <div class="cat" style={{ ...catStyle(e.category), position: 'relative' }}>
       <button class="excard" onClick={onOpen} aria-label={`${e.name}: ${e.description}`}>
-        <div class="pv"><Preview kind={e.preview || e.category} /></div>
+        <div class="pv"><span class="cic">{CatIcon[e.category]({ size: 15 })}</span><Preview kind={e.preview || e.category} /></div>
         <h4>{e.name}</h4>
         <p class="d">{e.description}</p>
         <div class="foot"><span>{st ? <span class="lvl">Lv {levelText(levelOf(p, id, e.scoring))}</span> : 'New'}</span><EvBadge e={e.evidence.target} /></div>

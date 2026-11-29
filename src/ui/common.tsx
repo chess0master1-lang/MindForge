@@ -1,4 +1,4 @@
-import { useEffect, useState, useRef } from 'preact/hooks';
+import { useEffect, useLayoutEffect, useState, useRef } from 'preact/hooks';
 import type { ComponentChildren } from 'preact';
 import { createPortal } from 'preact/compat';
 import { getProfile, subscribe, type Profile } from '../core/profile';
@@ -16,7 +16,8 @@ export function useProfile(): Profile {
 /* ── hash router ── */
 export function useRoute() {
   const [r, setR] = useState(currentRoute());
-  useEffect(() => { const f = () => setR(currentRoute()); addEventListener('hashchange', f); return () => removeEventListener('hashchange', f); }, []);
+  // listen before paint, then re-sync: a hash change between the first render and this effect would otherwise be lost
+  useLayoutEffect(() => { const f = () => setR(currentRoute()); addEventListener('hashchange', f); f(); return () => removeEventListener('hashchange', f); }, []);
   return r;
 }
 /** Routes are plain hash names (#today, #library, #progress, #research, #prefs) so deep links survive hosts that only pass simple fragments. */
@@ -55,7 +56,7 @@ export function Ring({ value, size = 68, stroke = 7, label }: { value: number; s
   const r = (size - stroke) / 2, c = 2 * Math.PI * r;
   return (
     <div style={{ position: 'relative', width: size + 'px', height: size + 'px' }} role="img" aria-label={label || `${Math.round(value * 100)}% complete`}>
-      <svg class="ring" width={size} height={size}><circle class="track" cx={size / 2} cy={size / 2} r={r} stroke-width={stroke} /><circle class="val" cx={size / 2} cy={size / 2} r={r} stroke-width={stroke} stroke-dasharray={c} stroke-dashoffset={c * (1 - Math.min(1, value))} /></svg>
+      <svg class="ring" width={size} height={size}><defs><linearGradient id="ringGrad" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ffffff" /><stop offset=".5" stop-color="#c9bcff" /><stop offset="1" stop-color="#67e8f9" /></linearGradient></defs><circle class="track" cx={size / 2} cy={size / 2} r={r} stroke-width={stroke} /><circle class="val" cx={size / 2} cy={size / 2} r={r} stroke-width={stroke} stroke-dasharray={c} stroke-dashoffset={c * (1 - Math.min(1, value))} /></svg>
       <div class="ringlabel">{label ?? Math.round(value * 100) + '%'}</div>
     </div>
   );
