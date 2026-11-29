@@ -95,6 +95,12 @@ const CONNECT: [string[], string, string[]][] = [
   [['immune memory', 'muscle memory', 'a trained habit'], 'past experience making future responses faster', ['forgetting', 'genetic mutation', 'pure reflex with no learning']],
   [['bottleneck', 'slowest worker on an assembly line', 'narrowest pipe'], 'the limiting element that determines overall throughput', ['the fastest element', 'the cheapest component', 'redundant parts']],
   [['peer review', 'double-entry bookkeeping', 'a second medical opinion'], 'independent checking to catch errors', ['speeding up decisions', 'reducing costs', 'hiding mistakes']],
+  [['antibiotic resistance', 'pesticide-resistant insects', 'weeds surviving herbicides'], 'selection pressure favouring resistant variants', ['random decay', 'deliberate design', 'seasonal cycles']],
+  [['traffic jam waves', 'bank runs', 'stampedes'], 'individual reactions amplifying into a collective pattern', ['central planning', 'random noise with no interaction', 'fixed rules imposed from outside']],
+  [['insurance', 'diversified investment', 'backup generators'], 'reducing the impact of uncertain bad outcomes by spreading or hedging risk', ['maximising average return', 'eliminating all uncertainty', 'increasing variance']],
+  [['a recipe', 'a computer program', 'a knitting pattern'], 'a precise sequence of steps that transforms inputs into an output', ['a random collection of ideas', 'a physical object', 'a measurement']],
+  [['the placebo effect', 'self-fulfilling prophecies', 'stock-market bubbles'], 'beliefs changing the outcomes they are about', ['purely physical causes', 'random coincidence', 'fixed laws unaffected by belief']],
+  [['a keystone species', 'a central bank', 'a router in a network'], 'a single node whose removal disproportionately disrupts the whole system', ['the largest component', 'an unimportant part', 'a redundant backup']],
 ];
 export function genConnections(rng: RNG, level: number): ChoiceItem {
   const [items, ans, ds] = rng.pick(CONNECT);

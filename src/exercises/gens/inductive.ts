@@ -288,6 +288,14 @@ const CORR = [
   { claim: 'Employees who use the company gym take fewer sick days, so the gym prevents illness.', ans: 2, why: 'Healthier employees are more likely to choose to use the gym (self-selection).' },
   { claim: 'Areas with more storks have more births, so storks deliver babies.', ans: 0, why: 'Rural areas have both more storks and higher birth rates (confounding by region).' },
   { claim: 'After a school banned phones, test scores rose that year, so the ban raised scores.', ans: 3, why: 'Without a comparison school or multi-year data, the rise could be chance or due to other changes that year.' },
+  { claim: 'Students who eat breakfast get better grades, so breakfast improves academic performance.', ans: 0, why: 'Household stability and routines may lead both to eating breakfast and to better grades.' },
+  { claim: 'Patients who received more medical tests had worse outcomes, so testing harms patients.', ans: 1, why: 'Sicker patients receive more tests; illness severity drives testing, not the reverse.' },
+  { claim: 'An online poll on a fitness website found that 80% of respondents exercise daily, so most people exercise daily.', ans: 2, why: 'People who visit a fitness site and choose to answer are not representative.' },
+  { claim: 'After a new coach arrived, a team that had a terrible season had a much better one, so the coach transformed the team.', ans: 3, why: 'After an unusually bad season, performance tends to move back toward average regardless of the coach (regression to the mean).' },
+  { claim: 'Neighbourhoods with more coffee shops have higher house prices, so coffee shops raise house prices.', ans: 1, why: 'Affluent neighbourhoods attract coffee shops, so prices may cause the shops rather than the reverse.' },
+  { claim: 'Famous old violins sound better than modern ones, so violin-making was better in the past.', ans: 2, why: 'Survivorship: inferior old instruments were discarded long ago, so the survivors are a highly selected sample.' },
+  { claim: 'A town tried a new reading scheme in one school, and that school’s scores rose slightly the next year, so the scheme works.', ans: 3, why: 'A small change in one school in one year is easily explained by chance variation.' },
+  { claim: 'People who own pets live longer, so getting a pet extends your life.', ans: 0, why: 'Healthier, wealthier or more active people may be more able to keep pets.' },
   { claim: 'People who sleep with the light on are more likely to be short-sighted, so light causes myopia.', ans: 0, why: 'Short-sighted parents (genetics) may be more likely both to leave lights on and to have short-sighted children.' },
 ];
 export function genCorrelationCausation(rng: RNG, level: number): ChoiceItem {
