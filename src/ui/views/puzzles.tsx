@@ -32,7 +32,7 @@ function NumberBoard({ n, givens, solution, boxR, boxC, cageTags, cageBorders, o
   const r = Math.floor(sel / n), c = sel % n;
   return (
     <div>
-      <div class="board" style={{ gridTemplateColumns: `repeat(${n}, 1fr)` }}>
+      <div class={'board' + (cageTags ? ' cages' : '')} style={{ gridTemplateColumns: `repeat(${n}, 1fr)` }}>
         {vals.map((v, i) => {
           const ri = Math.floor(i / n), ci = i % n;
           const peer = sel >= 0 && (ri === r || ci === c || (boxR && Math.floor(ri / boxR) === Math.floor(r / boxR) && Math.floor(ci / boxC!) === Math.floor(c / boxC!)));

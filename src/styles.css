@@ -249,7 +249,7 @@ textarea.input { min-height: 120px; resize: vertical; line-height: 1.5; }
 .choice:hover { border-color: var(--accent-line); }
 .choice:active { transform: scale(.985); }
 .choice .k { flex-shrink: 0; width: 26px; height: 26px; border-radius: 8px; background: var(--surface-3); color: var(--ink-3); font-size: 12px; font-weight: 700; display: grid; place-items: center; }
-.choices.grid .choice, .choices.row .choice { justify-content: center; padding: 10px; flex-direction: column; gap: 6px; }
+.choices.grid .choice, .choices.row .choice { justify-content: center; padding: 26px 8px 10px; flex-direction: column; gap: 6px; }
 .choices.grid .choice .k, .choices.row .choice .k { position: absolute; top: 6px; left: 6px; width: 20px; height: 20px; font-size: 10.5px; }
 .choice.sel { border-color: var(--accent); background: var(--accent-soft); }
 .choice.right { border-color: var(--good); background: var(--good-soft); }
@@ -278,6 +278,10 @@ svg.fig.matrix { width: min(100%, 360px); margin: 0 auto; }
 svg.fig .cellbg { fill: var(--surface); stroke: var(--line-2); stroke-width: 1; }
 svg.fig .qmark { fill: var(--accent); font-weight: 700; font-family: var(--font); }
 svg.fig.opt { width: 100%; max-width: 112px; height: auto; margin: 0 auto; }
+.choice .cv { display: block; width: 100%; }
+.choice svg.fig:not(.opt) { display: block; width: 100%; max-width: 104px; height: auto; margin: 0 auto; }
+.stim > svg.fig:not(.matrix):not(.world):not(.map):not(.chart):not(.graph):not(.ca) { display: block; width: min(100%, 260px); height: auto; margin: 0 auto; }
+.target svg.fig { width: min(100%, 240px); height: auto; }
 svg.fig.tgt { width: min(100%, 220px); margin: 0 auto; height: auto; }
 .target { display: flex; justify-content: center; padding: 14px; background: var(--surface); border-radius: var(--r-lg); border: 1px solid var(--line); box-shadow: var(--shadow-1); }
 .target svg { max-height: 260px; }
@@ -313,7 +317,10 @@ svg.graph { width: 100%; max-width: 420px; margin: 0 auto; }
 svg.graph .edge { stroke: var(--line-2); stroke-width: 2; } svg.graph .node { fill: var(--surface); stroke: var(--accent); stroke-width: 2; } svg.graph .nl { fill: var(--ink); font-size: 11px; font-weight: 700; text-anchor: middle; font-family: var(--font); } svg.graph .w { fill: var(--accent); font-size: 11px; font-weight: 700; text-anchor: middle; font-family: var(--font); }
 svg.face { width: 100%; max-width: 110px; margin: 0 auto; }
 .figrow { display: flex; align-items: center; justify-content: center; gap: 6px; flex-wrap: wrap; }
-.figrow svg.fig.opt { width: 72px; } .figrow svg.fold { width: 72px; height: 72px; }
+.figrow svg.fig.opt { width: 72px; }
+.figrow svg.fig:not(.opt):not(.tgt):not(.fold) { width: 84px; height: auto; flex-shrink: 0; }
+.figrow svg.fig.tgt { width: min(46%, 190px); height: auto; }
+.figrow .op { color: var(--ink-3); font-weight: 700; font-size: 22px; } .figrow svg.fold { width: 72px; height: 72px; }
 @media (min-width: 600px) { .figrow svg.fig.opt { width: 92px; } .figrow svg.fold { width: 92px; height: 92px; } }
 .arrowsep { color: var(--ink-3); font-size: 22px; }
 .qbox { width: 72px; height: 72px; border: 2px dashed var(--accent-line); border-radius: 14px; display: grid; place-items: center; color: var(--accent); font-weight: 700; font-size: 26px; }
@@ -408,16 +415,16 @@ sup.star { position: static; width: auto; height: auto; background: none; color:
 .stat3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin: 16px 0; } .stat3 div { background: var(--surface); border-radius: 14px; padding: 12px; text-align: center; border: 1px solid var(--line); } .stat3 b { display: block; font-size: 22px; font-variant-numeric: tabular-nums; } .stat3 span { font-size: 12px; color: var(--ink-3); }
 
 /* n-back & memory grids */
-.nbgrid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; width: min(78vw, 300px); margin: 0 auto; aspect-ratio: 1; }
+.nbgrid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; width: min(78vw, 100%, 300px); margin: 0 auto; aspect-ratio: 1; }
 .nbgrid i { border-radius: 14px; background: var(--surface); border: 1px solid var(--line); transition: background .12s; }
 .nbgrid i.on { background: var(--accent); box-shadow: 0 0 0 4px var(--accent-soft); }
 .nbletter { text-align: center; font-size: 28px; font-weight: 700; height: 40px; margin-top: 10px; color: var(--ink-2); }
-.memgrid { display: grid; gap: 6px; width: min(84vw, 340px); margin: 0 auto; aspect-ratio: 1; }
+.memgrid { display: grid; gap: 6px; width: min(100%, 340px); margin: 0 auto; aspect-ratio: 1; }
 .memgrid button { border-radius: 12px; background: var(--surface); border: 1.5px solid var(--line-2); transition: background .15s, transform .15s; }
 .memgrid button.on { background: var(--accent); border-color: var(--accent); }
 .memgrid button.miss { background: var(--bad-soft); border-color: var(--bad); }
 .memgrid button.hit { background: var(--good); border-color: var(--good); }
-.corsi { position: relative; width: min(86vw, 380px); aspect-ratio: 1; margin: 0 auto; background: var(--surface-2); border-radius: 20px; border: 1px solid var(--line); }
+.corsi { position: relative; width: min(100%, 380px); aspect-ratio: 1; margin: 0 auto; background: var(--surface-2); border-radius: 20px; border: 1px solid var(--line); }
 .corsi button { position: absolute; width: 16%; height: 16%; border-radius: 12px; background: var(--surface); border: 1.5px solid var(--line-2); box-shadow: var(--shadow-1); transition: background .12s, transform .12s; }
 .corsi button.on { background: var(--accent); transform: scale(1.06); }
 .corsi button.tapped { background: var(--accent-soft); }
@@ -435,7 +442,7 @@ sup.star { position: static; width: auto; height: auto; background: none; color:
 .boxes input { width: 60px; text-align: center; font-size: 22px; font-weight: 700; border: 0; background: transparent; }
 
 /* boards: sudoku etc. */
-.board { display: grid; margin: 0 auto; width: min(94vw, 520px); aspect-ratio: 1; border: 2.5px solid var(--ink); border-radius: 10px; overflow: hidden; background: var(--surface); }
+.board { display: grid; margin: 0 auto; width: min(100%, 520px); aspect-ratio: 1; border: 2.5px solid var(--ink); border-radius: 10px; overflow: hidden; background: var(--surface); }
 .board .c { display: grid; place-items: center; font-size: clamp(16px, 4.6vw, 26px); font-weight: 600; border-right: 1px solid var(--line-2); border-bottom: 1px solid var(--line-2); font-variant-numeric: tabular-nums; position: relative; user-select: none; -webkit-user-select: none; }
 .board .c.given { color: var(--ink); font-weight: 750; background: var(--surface-2); }
 .board .c.user { color: var(--accent); }
@@ -454,15 +461,16 @@ sup.star { position: static; width: auto; height: auto; background: none; color:
 .nono .x { border: 1px solid var(--line-2); background: var(--surface); aspect-ratio: 1; display: grid; place-items: center; color: var(--ink-3); font-size: 12px; }
 .nono .x.f { background: var(--ink); } .nono .x.m::after { content: '✕'; }
 .nono .x.b5r { border-right: 2px solid var(--ink-3); } .nono .x.b5b { border-bottom: 2px solid var(--ink-3); }
-.kak { display: grid; margin: 0 auto; width: min(94vw, 460px); gap: 2px; background: var(--ink); padding: 2px; border-radius: 8px; }
+.kak { display: grid; margin: 0 auto; width: min(100%, 460px); gap: 2px; background: var(--ink); padding: 2px; border-radius: 8px; }
 .kak > div { aspect-ratio: 1; display: grid; place-items: center; font-size: clamp(16px, 5vw, 24px); font-weight: 650; position: relative; }
 .kak .blk { background: color-mix(in oklab, var(--ink) 85%, var(--surface)); color: var(--surface); }
 .kak .blk svg { position: absolute; inset: 0; width: 100%; height: 100%; }
 .kak .blk .a { position: absolute; right: 4px; top: 2px; font-size: 11px; font-weight: 700; } .kak .blk .d { position: absolute; left: 4px; bottom: 2px; font-size: 11px; font-weight: 700; }
 .kak .wh { background: var(--surface); } .kak .wh.sel { background: var(--accent-soft); } .kak .wh.given { color: var(--ink); background: var(--surface-2); } .kak .wh.user { color: var(--accent); } .kak .wh.err { color: var(--bad); }
 .cages { position: relative; }
+.board.cages .c { font-size: clamp(16px, 5vw, 26px); }
 .cages .c .tag { position: absolute; left: 3px; top: 1px; font-size: clamp(8px, 2.2vw, 11px); font-weight: 700; color: var(--ink-2); }
-.lights { display: grid; gap: 8px; width: min(84vw, 340px); aspect-ratio: 1; margin: 0 auto; }
+.lights { display: grid; gap: 8px; width: min(100%, 340px); aspect-ratio: 1; margin: 0 auto; }
 .lights button { border-radius: 16px; background: var(--surface-3); border: 1.5px solid var(--line-2); transition: background .2s, box-shadow .2s; }
 .lights button.on { background: oklch(0.85 0.15 90); box-shadow: 0 0 22px oklch(0.85 0.15 90 / .6); border-color: transparent; }
 .towers { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; align-items: end; height: 220px; margin: 0 auto; max-width: 520px; }
