@@ -44,14 +44,15 @@ export function genRotation3D(rng: RNG, level: number): ChoiceItem {
     const rot = () => rots.pop()!;
     // distractors: mirror images, and (at higher levels) a near-identical shape with one arm changed
     const near = () => { const Q = P.slice(); const last = Q[Q.length - 1]; const alt: V3 = [last[0], last[1] + 1, last[2] + 1]; Q[Q.length - 1] = alt; return norm3(Q); };
-    const opts: string[] = [];
+    const opts: string[] = []; const shapes: V3[][] = [];
     for (let i = 0; i < nOpt; i++) {
       let shp: V3[];
       if (i === ci) shp = P;
       else if (level >= 40 && i === (ci + 1) % nOpt) { const N = near(); if (canon3(N) === canon3(P) || canon3(N) === canon3(mirrorP)) shp = mirrorP; else shp = N; }
       else shp = mirrorP;
       const m = rot();
-      opts.push(isoCubes(shp.map((c) => apply(m, c)), { s: 14 }));
+      shapes.push(shp.map((c) => apply(m, c)));
+      opts.push(isoCubes(shapes[i], { s: 14 }));
     }
     const tgtRot = level < 10 ? ROTATIONS[0] : rot();
     return {
@@ -59,6 +60,7 @@ export function genRotation3D(rng: RNG, level: number): ChoiceItem {
       prompt: 'Which option is the same object as the target, only rotated?',
       stimulus: `<div class="target">${isoCubes(P.map((c) => apply(tgtRot, c)), { s: 16, cls: 'tgt' })}</div>`,
       choices: opts, answer: ci, estSeconds: 15 + arms * 6, timeLimit: 60,
+      extra: { cubes3d: [{ label: 'Target', cubes: P.map((c) => apply(tgtRot, c)) }, ...shapes.map((sh, i) => ({ label: `Option ${'ABCDE'[i]}${i === ci ? ' (same object)' : canon3(sh) === canon3(mirrorP) ? ' (mirror image)' : ' (different object)'}`, cubes: sh }))] },
       explain: { steps: ['Identify the end arms and the direction each bend turns.', 'Rotate the target mentally so one arm matches, then check whether the remaining bends turn the same way.', 'The other options are mirror images (or a structurally different object): no rotation can make them match.'], principle: 'This is the Shepard–Metzler paradigm. Spatial skills are malleable: training improves them, and gains transfer to untrained spatial tasks.' },
     };
   });

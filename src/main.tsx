@@ -5,6 +5,7 @@ import { loadProfile } from './core/profile';
 import { initSync } from './core/sync';
 import { requestPersistence } from './core/db';
 import { toast } from './ui/common';
+import './ui/install';
 
 async function boot() {
   await loadProfile();

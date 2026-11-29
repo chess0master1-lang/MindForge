@@ -6,6 +6,7 @@ import { exportJSON, importJSON, configure, signIn, signUp, signOut, syncNow, sy
 import { requestPersistence } from '../core/db';
 import { startSession } from '../ui/session-store';
 import { AssessmentDriver } from '../core/drivers';
+import { canPrompt, promptInstall } from '../ui/install';
 
 const Row = ({ t, d, children }: { t: string; d?: string; children: any }) => <div class="listrow" style={{ gap: '14px' }}><div class="t"><b style={{ whiteSpace: 'normal' }}>{t}</b>{d && <span style={{ whiteSpace: 'normal' }}>{d}</span>}</div>{children}</div>;
 
@@ -62,6 +63,7 @@ export function Settings() {
       </div></div>
 
       <div class="section"><h2>Install & storage</h2><div class="card stack">
+        {!standalone && canPrompt() && <button class="btn primary" onClick={() => void promptInstall()}>{Icon.download()}Install MindForge</button>}
         {!standalone && <p class="muted" style={{ fontSize: '14px' }}>{isIOS ? <>Install on your iPhone: tap <b>Share</b> → <b>Add to Home Screen</b>. MindForge then opens full-screen and works offline.</> : <>Install from your browser’s menu (“Install MindForge” / “Install app”) for a full-screen, offline-capable app.</>}</p>}
         <Row t="Persistent storage" d={persisted ? 'Granted — the browser will not clear your data under storage pressure.' : 'Ask the browser to protect your local data from automatic clean-up.'}>{!persisted && <button class="btn sm" onClick={async () => { const ok = await requestPersistence(); setPersisted(ok); toast(ok ? 'Storage protected' : 'The browser declined; installing to the home screen usually helps.'); }}>Request</button>}</Row>
         <p class="note">Everything — exercise generation, scoring, adaptive difficulty and routines — runs on your device. No data leaves it unless you turn on sync.</p>

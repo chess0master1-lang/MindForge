@@ -6,14 +6,16 @@ import { makeItem, seenSet } from '../core/session';
 import { EX } from '../exercises/registry';
 import { CAT } from '../exercises/categories';
 import { accuracyScore } from '../core/adaptive';
-import { addTime } from '../core/profile';
+import { addTime, getProfile } from '../core/profile';
 import { ItemView, SELF_PROMPT } from './ItemView';
 import type { Answer } from './views/standard';
 import { Icon, CatIcon } from './icons';
 import { catStyle, fmtMin, levelText, tierName, EvBadge } from './common';
 import { haptic, tone } from './fx';
+import { Rotatable3D } from './Rotatable3D';
 
-type Phase = 'item' | 'feedback' | 'break' | 'summary';
+type Phase = 'intro' | 'item' | 'feedback' | 'break' | 'summary';
+interface Intro { kind: 'block' | 'new'; title: string; sub: string; body: string; benefit?: string; cat: string }
 
 export function Player({ driver, onExit }: { driver: Driver; onExit: () => void }) {
   const [phase, setPhase] = useState<Phase>('item');
@@ -26,14 +28,32 @@ export function Player({ driver, onExit }: { driver: Driver; onExit: () => void 
   const [tick, setTick] = useState(0);
   const t0 = useRef(performance.now()); const pausedAt = useRef<number | null>(null); const pausedTotal = useRef(0);
   const [nonce, setNonce] = useState(0);
+  const [intro, setIntro] = useState<Intro | null>(null);
+  const lastBlock = useRef(-1); const introSeen = useRef(new Set<string>());
 
   const load = (p: Planned) => {
     const def = EX[p.exId];
     const { item: it, seed } = makeItem(def, p.level, p.seed, seenSet(), p.family);
-    setPl({ ...p, seed }); setItem(it); setRes(null); setHint(false); setPhase('item'); setNonce((n) => n + 1);
+    setPl({ ...p, seed }); setItem(it); setRes(null); setHint(false); setNonce((n) => n + 1);
+    // orientation cards: a new routine block, or the first ever item of an exercise type
+    let next: Intro | null = null;
+    if (driver.kind === 'routine') {
+      const rd = driver as RoutineDriver;
+      if (rd.bi !== lastBlock.current) {
+        lastBlock.current = rd.bi; const b = rd.r.blocks[rd.bi];
+        if (b) next = { kind: 'block', cat: b.cat, title: b.cat === 'review' ? 'Review of past mistakes' : CAT[b.cat].name, sub: `Block ${rd.bi + 1} of ${rd.r.blocks.length} · about ${Math.round(b.minutes)} min`, body: b.cat === 'review' ? 'New, structurally similar versions of problems you previously missed. Mastery requires three spaced successes.' : CAT[b.cat].blurb };
+      }
+    }
+    if (!getProfile().ex[p.exId] && !introSeen.current.has(p.exId) && driver.kind !== 'assessment') {
+      introSeen.current.add(p.exId);
+      next = { kind: 'new', cat: def.category, title: def.name, sub: next ? next.title + ' · new exercise' : 'New exercise', body: def.description, benefit: def.primary };
+    }
+    setIntro(next); setPhase(next ? 'intro' : 'item');
     t0.current = performance.now(); pausedTotal.current = 0;
     document.querySelector('.pbody')?.scrollTo({ top: 0 });
   };
+  const beginItem = () => { setPhase('item'); t0.current = performance.now(); pausedTotal.current = 0; };
+  const swipe = useRef<{ x: number; y: number } | null>(null);
   const advance = () => {
     const n = driver.next();
     if (n === null) { finish(); return; }
@@ -107,8 +127,8 @@ export function Player({ driver, onExit }: { driver: Driver; onExit: () => void 
         </div>
         {driver.timed && simple && phase === 'item' ? <span class="pill num" style={{ color: limit - elapsed < 6 ? 'var(--bad)' : undefined }}>{Icon.clock({ size: 14 })}{Math.max(0, Math.ceil(limit - elapsed))}s</span> : <button class="iconbtn" aria-label="Skip this item" title="Skip" onClick={skip} disabled={phase !== 'item'}>{Icon.skip()}</button>}
       </div>
-      <div class="pbody">
-        {phase === 'break' ? <BreakView onDone={() => { const n = driver.next(); if (n === null) finish(); else if (n !== 'break') load(n); }} /> : item && def && (
+      <div class="pbody" onTouchStart={(e) => { swipe.current = { x: e.touches[0].clientX, y: e.touches[0].clientY }; }} onTouchEnd={(e) => { const s0 = swipe.current; swipe.current = null; if (!s0 || phase !== 'feedback') return; const dx = e.changedTouches[0].clientX - s0.x, dy = e.changedTouches[0].clientY - s0.y; if (dx < -80 && Math.abs(dy) < 50) advance(); }}>
+        {phase === 'intro' && intro ? <IntroCard intro={intro} onGo={beginItem} /> : phase === 'break' ? <BreakView onDone={() => { const n = driver.next(); if (n === null) finish(); else if (n !== 'break') load(n); }} /> : item && def && (
           <div class="stage cat" style={catStyle(def.category)} key={nonce}>
             <div class="row spread" style={{ marginTop: '4px' }}>
               <span class="cat pill" style={catStyle(def.category)}>{CatIcon[def.category]({ size: 14 })}{CAT[def.category].short}</span>
@@ -165,11 +185,27 @@ function Feedback({ item, res, scoring, onNext, onSimilar }: { item: Item; res: 
       {res.detail && Object.keys(res.detail).length > 0 && scoring === 'speed' && <p class="note">{Object.entries(res.detail).filter(([k]) => ['acc', 'medianRt', 'cost', 'trials'].includes(k) || k.endsWith('Hits') || k.endsWith('FA')).map(([k, v]) => `${({ acc: 'accuracy %', medianRt: 'median RT (ms)', cost: 'interference cost (ms)', trials: 'trials' } as Record<string, string>)[k] || k}: ${v}`).join(' · ')}</p>}
       {ww && <p class="ww"><b>Why your choice fails:</b> {ww}</p>}
       {(!ok || item.kind !== 'custom' || open) && <ol>{item.explain.steps.map((s) => <li dangerouslySetInnerHTML={{ __html: typeset(s) }} />)}</ol>}
+      {item.extra?.cubes3d && <div class="explore"><p class="note" style={{ margin: '0 0 6px' }}>Explore: drag each object to rotate it in 3D.</p><div class="explore3d">{item.extra.cubes3d.filter((c, i) => i === 0 || c.label.includes('same') || (typeof res.a.response === 'number' && i === (res.a.response as number) + 1)).map((c) => <Rotatable3D cubes={c.cubes} size={150} label={c.label} />)}</div></div>}
       <div class="principle"><b>Principle</b><span dangerouslySetInnerHTML={{ __html: item.explain.principle }} /></div>
       <div class="acts">
         {!ok && !open && <button class="btn" onClick={onSimilar}>{Icon.refresh()}Similar problem</button>}
-        <button class="btn primary" onClick={onNext} autoFocus>Continue {Icon.chev()}</button>
+        <button class="btn primary" onClick={onNext}>Continue {Icon.chev()}</button>
       </div>
+    </div>
+  );
+}
+
+function IntroCard({ intro, onGo }: { intro: Intro; onGo: () => void }) {
+  useEffect(() => { const k = (e: KeyboardEvent) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); onGo(); } }; addEventListener('keydown', k); return () => removeEventListener('keydown', k); }, []);
+  const style = intro.cat === 'review' ? ({ '--h': '45' } as any) : catStyle(intro.cat as any);
+  return (
+    <div class="stage intro cat" style={style}>
+      <div class="introic">{intro.cat === 'review' ? Icon.refresh({ size: 30 }) : CatIcon[intro.cat as keyof typeof CatIcon]({ size: 30 })}</div>
+      <span class="lvltag">{intro.sub}</span>
+      <h2 class="display">{intro.title}</h2>
+      <p class="muted">{intro.body}</p>
+      {intro.benefit && <p class="faint" style={{ fontSize: '14px', marginTop: '8px' }}>Trains: <b>{intro.benefit}</b></p>}
+      <button class="btn primary" style={{ marginTop: '22px', minWidth: '180px' }} onClick={onGo}>{intro.kind === 'block' ? 'Begin' : 'Start'} {Icon.chev()}</button>
     </div>
   );
 }

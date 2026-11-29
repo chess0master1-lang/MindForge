@@ -6,6 +6,11 @@ async function noHorizontalOverflow(page: Page) {
   expect(o, 'horizontal overflow (px)').toBeLessThanOrEqual(1);
 }
 
+async function passIntro(page: Page) {
+  const b = page.locator('.stage.intro .btn.primary');
+  for (let i = 0; i < 2; i++) { try { await b.first().waitFor({ state: 'visible', timeout: 2500 }); await b.first().click(); await page.waitForTimeout(200); } catch { break; } }
+}
+
 test.beforeEach(async ({ page }) => {
   page.on('pageerror', (e) => { throw new Error('page error: ' + e.message); });
 });
@@ -41,6 +46,7 @@ test('library search, filter, detail sheet and unlimited practice with feedback'
   await shot(page, 'detail-sheet');
   await page.getByRole('button', { name: /Start/ }).last().click();
   await expect(page.locator('.player')).toBeVisible();
+  await passIntro(page);
   await page.getByLabel('Your answer').fill('123456');
   await page.getByRole('button', { name: 'Check' }).click();
   await expect(page.locator('.fb')).toBeVisible();
@@ -61,6 +67,7 @@ test('progress persists across reloads (IndexedDB)', async ({ page }) => {
   await page.getByLabel('Search exercises').fill('vocabulary');
   await page.locator('.excard', { hasText: /^.*Vocabulary/ }).first().click();
   await page.getByRole('button', { name: /Start/ }).last().click();
+  await passIntro(page);
   await page.locator('.choice').first().click();
   await expect(page.locator('.fb')).toBeVisible();
   await page.waitForTimeout(600);
@@ -73,9 +80,12 @@ test('daily routine starts, can skip an item, and records progress', async ({ pa
   await page.goto('/#/today');
   await page.getByRole('button', { name: /Start training|Resume training|Train again/ }).click();
   await expect(page.locator('.player')).toBeVisible();
+  await shot(page, 'routine-intro');
+  await passIntro(page);
   await expect(page.locator('.lvltag')).toBeVisible();
   await shot(page, 'routine-item');
   await page.getByRole('button', { name: 'Skip this item' }).click();
+  await passIntro(page);
   await expect(page.locator('.lvltag')).toBeVisible();
   await page.getByRole('button', { name: 'Pause' }).click();
   await shot(page, 'paused');
@@ -118,6 +128,7 @@ test('offline: after first load the app and exercise generation work without net
   await page.getByLabel('Search exercises').fill('matrix');
   await page.locator('.excard', { hasText: 'Matrix Reasoning' }).click();
   await page.getByRole('button', { name: /Start/ }).last().click();
+  await passIntro(page);
   await expect(page.locator('svg.matrix')).toBeVisible();
   await context.setOffline(false);
 });

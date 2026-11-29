@@ -40,6 +40,8 @@ export interface BaseItem {
   timeLimit?: number;
   /** estimated seconds to solve (for routine planning) */
   estSeconds?: number;
+  /** optional data for post-answer exploration (e.g. 3D objects to rotate) */
+  extra?: { cubes3d?: { label: string; cubes: [number, number, number][] }[] };
 }
 
 export interface ChoiceItem extends BaseItem {

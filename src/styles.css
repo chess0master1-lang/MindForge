@@ -605,3 +605,15 @@ sup.star { position: static; width: auto; height: auto; background: none; color:
 
 @media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation-duration: .001ms !important; animation-iteration-count: 1 !important; transition-duration: .001ms !important; } }
 @media (hover: none) { .excard:hover { transform: none; box-shadow: var(--shadow-1); } }
+
+/* orientation card between blocks / before a new exercise type */
+.stage.intro { text-align: center; padding: 8vh 8px 20px; max-width: 520px; }
+.stage.intro .introic { width: 72px; height: 72px; border-radius: 22px; margin: 0 auto 16px; display: grid; place-items: center; background: var(--c-soft); color: var(--c); box-shadow: 0 10px 30px -12px var(--c); }
+.stage.intro h2 { font-size: 32px; margin: 8px 0 10px; }
+.stage.intro p.muted { font-size: 16.5px; }
+
+.explore { margin-top: 14px; }
+.explore3d { display: flex; flex-wrap: wrap; gap: 8px; justify-content: center; }
+figure.rot3d { margin: 0; text-align: center; background: var(--surface-2); border: 1px solid var(--line); border-radius: 16px; padding: 6px; }
+figure.rot3d svg { display: block; max-width: 100%; height: auto; }
+figure.rot3d figcaption { font-size: 12px; color: var(--ink-3); font-weight: 600; padding-bottom: 4px; }

@@ -9,6 +9,7 @@ import { CAT } from '../exercises/categories';
 import { EX } from '../exercises/registry';
 import { totals, last, dayMinutes, strengths, recentExercises, recommended, benchmarkDue, mistakeStats } from '../core/analytics';
 import { ExCard, openExercise } from './Library';
+import { canPrompt, promptInstall, isStandalone, isIOS, installDismissed, dismissInstall, onInstallChange } from '../ui/install';
 import type { CategoryId } from '../core/types';
 
 const fmtHalf = (m: number) => (Number.isInteger(m) ? String(m) : Math.floor(m) + '½');
@@ -27,6 +28,9 @@ export function Today() {
   const t = totals(p); const st = strengths(p); const ms = mistakeStats(p);
   const due = benchmarkDue(p);
   const [custom, setCustom] = useState(false);
+  const [, setInst] = useState(0); useEffect(() => onInstallChange(() => setInst((x) => x + 1)), []);
+  const [hideInstall, setHideInstall] = useState(installDismissed());
+  const showInstall = !isStandalone() && !hideInstall && (canPrompt() || isIOS());
   const hour = new Date().getHours();
   const greet = hour < 5 ? 'Good night' : hour < 12 ? 'Good morning' : hour < 18 ? 'Good afternoon' : 'Good evening';
   const dm = dayMinutes(p); const week = last(7);
@@ -57,6 +61,14 @@ export function Today() {
       )}
       {p.onboarded > 0 && due === 'benchmark' && (
         <div class="banner"><div class="t"><b>30-day benchmark available</b>Measure progress on alternate, less-practised formats to separate real gains from practice effects.</div><button class="btn sm" onClick={() => startSession(new AssessmentDriver('benchmark'))}>Start</button></div>
+      )}
+
+      {showInstall && p.onboarded > 0 && (
+        <div class="banner">
+          <div class="t"><b>Install MindForge</b>{isIOS() ? <>Tap <b style={{ display: 'inline' }}>Share</b> → <b style={{ display: 'inline' }}>Add to Home Screen</b> for a full-screen app that works offline.</> : 'Add it to your device for a full-screen app that works offline.'}</div>
+          {canPrompt() && <button class="btn sm primary" onClick={() => void promptInstall()}>Install</button>}
+          <button class="iconbtn" style={{ width: '32px', height: '32px' }} aria-label="Dismiss" onClick={() => { dismissInstall(); setHideInstall(true); }}>{Icon.close({ size: 16 })}</button>
+        </div>
       )}
 
       <section class="hero" aria-label="Today’s training">
