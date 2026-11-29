@@ -60,6 +60,7 @@ export function Progress() {
   const heat = heatmap(p, 26);
   const [ex, setEx] = useState<string | null>(null);
   const [info, setInfo] = useState(false);
+  const [allLv, setAllLv] = useState(false);
   const levels = levelsFor(p).filter((x) => x.n > 0).sort((a, b) => (b.l || 0) - (a.l || 0));
   const benches = p.assessments.slice().sort((a, b) => a.t - b.t);
   const due = benchmarkDue(p);
@@ -136,7 +137,8 @@ export function Progress() {
       </div>
 
       <div class="section"><h2>Exercise levels</h2>
-        <div class="card">{levels.length ? levels.map((x) => { const e = EX[x.id]; return <button class="listrow cat" style={{ ...catStyle(e.category), width: '100%', textAlign: 'left' }} onClick={() => setEx(x.id)}><span class="ic">{CatIcon[e.category]({ size: 18 })}</span><div class="t"><b>{e.name}</b><span>{tierName(x.l || 1)} · {x.n} items · best {levelText(x.best || x.l || 1)}</span></div><b class="num" style={{ color: 'var(--c-ink)' }}>Lv {levelText(x.l || 1)}</b>{Icon.chev({ size: 16 })}</button>; }) : <p class="empty">No exercises practised yet.</p>}</div>
+        <div class="card">{levels.length ? levels.slice(0, allLv ? levels.length : 8).map((x) => { const e = EX[x.id]; return <button class="listrow cat" style={{ ...catStyle(e.category), width: '100%', textAlign: 'left' }} onClick={() => setEx(x.id)}><span class="ic">{CatIcon[e.category]({ size: 18 })}</span><div class="t"><b>{e.name}</b><span>{tierName(x.l || 1)} · {x.n} items · best {levelText(x.best || x.l || 1)}</span></div><b class="num" style={{ color: 'var(--c-ink)' }}>Lv {levelText(x.l || 1)}</b>{Icon.chev({ size: 16 })}</button>; }) : <p class="empty">No exercises practised yet.</p>}
+          {levels.length > 8 && <button class="btn ghost sm block" style={{ marginTop: '8px' }} onClick={() => setAllLv(!allLv)}>{allLv ? 'Show fewer' : `Show all ${levels.length} exercises`}</button>}</div>
       </div>
       {ex && <Sheet onClose={() => setEx(null)} label={EX[ex].name}><h2 class="display" style={{ fontSize: '24px' }}>{EX[ex].name}</h2><p class="muted" style={{ margin: '6px 0 12px' }}>Difficulty progression (rolling level of solved items)</p>{(() => { const h = exerciseHistory(p, ex); return <LineChart series={h.map((x) => x.l)} labels={h.map((x) => new Date(x.t).toLocaleDateString(undefined, { month: 'short', day: 'numeric' }))} fmt={(v) => v.toFixed(0)} height={180} />; })()}<button class="btn primary block" style={{ marginTop: '16px' }} onClick={() => { setEx(null); openExercise(ex); }}>Practise</button></Sheet>}
       {info && <Sheet onClose={() => setInfo(false)} label="About the index"><h2 class="display" style={{ fontSize: '24px', marginBottom: '10px' }}>How the index works</h2><div class="prose"><p>For each exercise, MindForge estimates the difficulty level at which you succeed about 78–80% of the time (your <b>working level</b>), using a logistic ability model updated after every item.</p><p>A domain’s level is the average working level of the exercises you have practised in it. <b>CPI = 10 × the average domain level</b> across the 12 objectively scored domains (creativity is excluded). Domains you have not practised use your baseline estimate.</p><p>The CPI is relative to MindForge’s own difficulty scale. It is <b>not normed against any population, not an IQ score and not a percentile</b>. Part of any increase reflects practice with these specific formats; use the unfamiliar-format measure and the 30-day benchmarks to judge more transferable change.</p></div></Sheet>}
