@@ -18,11 +18,18 @@ _Last updated: 29 November 2026_
 | PWA: manifest, icons, iOS splash screens, service worker, offline | Done | E2E in WebKit: manifest/icons served, service worker active, app and exercises work with the network disabled |
 | Responsive UI (iPhone SE → Pro Max → desktop), light/dark themes | Done | E2E in WebKit on iPhone 15 Pro Max, iPhone SE and 1440×900; no horizontal overflow on any page |
 
-**Latest results:** 199 unit/verification/simulation tests passed; 24/24 end-to-end tests passed (3 device profiles × 8 scenarios).
+**Latest results:** 202 unit/verification/simulation/performance tests passed; 57/57 browser tests passed in WebKit (8 end-to-end scenarios and 11 accessibility audits — light and dark, plus the training screen — on iPhone 15 Pro Max, iPhone SE and desktop). The axe audits report no serious or critical WCAG 2 A/AA violations.
 
 ## Deployment
 
-The app is a static site (`npm run build` → `dist/`) with no backend. Hosting requires one action from the owner:
+The app is a static site (`npm run build` → `dist/`) with no backend.
+
+**Available now (interim):** a hosted preview at https://claude.ai/artifact/Q8eYx27tPic3zRMR8SwCVR (private to your claude.ai
+account; open it on the iPhone while signed in). In that frame, progress is saved in the browser, but home-screen install,
+the offline service worker and cloud sync are unavailable (claude.ai blocks them); use Copy/Paste backup to move progress.
+Rebuild it with `npm run build && node scripts/build-artifact.mjs`.
+
+**Permanent public site — requires one action from the owner:**
 
 - **GitHub Pages (recommended):** create an empty public repo `mindforge` and run `deploy.ps1`.
 - Netlify: the CLI on this computer is logged in, but the account's free credits are exhausted, so new deploys
