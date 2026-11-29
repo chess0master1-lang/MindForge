@@ -29,12 +29,13 @@ account; open it on the iPhone while signed in). In that frame, progress is save
 the offline service worker and cloud sync are unavailable (claude.ai blocks them); use Copy/Paste backup to move progress.
 Rebuild it with `npm run build && node scripts/build-artifact.mjs`.
 
-**Permanent public site — requires one action from the owner:**
+**Permanent public site:** the code is on GitHub (`chess0master1-lang/MindForge`) and the built site is on its `gh-pages`
+branch. GitHub Pages serves it at https://chess0master1-lang.github.io/MindForge/ once the repository is **public** and
+Settings → Pages is set to *Deploy from a branch → gh-pages → / (root)* (free Pages hosting requires a public repository).
+After that, every push to `main` is tested, rebuilt and republished by `.github/workflows/deploy.yml`.
 
-- **GitHub Pages (recommended):** create an empty public repo `mindforge` and run `deploy.ps1`.
-- Netlify: the CLI on this computer is logged in, but the account's free credits are exhausted, so new deploys
-  are blocked (adding credits would mean paying, so this was not done). An empty site `mindforge-cognitive` was
-  created during the attempt and can be deleted from the Netlify dashboard.
+Netlify was also tried: the account's free credits are exhausted, so new deploys are blocked (adding credits would mean
+paying, so this was not done). An empty site `mindforge-cognitive` was created during the attempt and can be deleted.
 
 ## Known limitations
 
